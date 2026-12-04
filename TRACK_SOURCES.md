@@ -1,6 +1,6 @@
 # Atlas source register — 2026-12-04
 
-Selected eight locations associated with official competitions. This is not an exhaustive federation register. Seven mapped points (five previously sourced, two supplied by the user); one unknown coordinate. Enduro points refer to specific events, not verified courses. Armavir is an announced venue without a separately verified result. No geometry has been invented. Default zoom 16 is a UI choice for a broader overview, not a measured track boundary. Source details:
+Selected eight locations associated with official competitions. This is not an exhaustive federation register. Eight mapped points (five previously sourced, three supplied by the user); no missing coordinates. Enduro points refer to specific events, not verified courses. Armavir is an announced venue without a separately verified result. No geometry has been invented. Default zoom 16 is a UI choice for a broader overview, not a measured track boundary. Source details:
 
 ## Мотокроссовая трасса ВДЦ «Орлёнок»
 Мотокроссовый комплекс ВДЦ «Орлёнок», Новомихайловский. Координаты гоночного комплекса приведены в MXGP Guide. В календаре МФР есть результаты соревнований 9–10 мая 2026 года. Геопривязанный контур не установлен.
@@ -23,10 +23,10 @@ Selected eight locations associated with official competitions. This is not an e
 - [РЦСП № 1 — адрес спортбазы](https://www.csp1.ru/paid-services)
 
 ## Мототрасса «Скала», Крымск
-Кубок России 2024 проводился с участием краевой Федерации как технического организатора. Чемпионат и первенство края были анонсированы на 24–25 октября 2026 года в районе Скала. Точка гоночного полотна пока не установлена.
+Кубок России 2024 проводился с участием краевой Федерации как технического организатора. Чемпионат и первенство края были анонсированы на 24–25 октября 2026 года в районе Скала. Координаты места предоставлены пользователем для атласа; независимая проверка точки и контура гоночного полотна ещё не проведена.
 
-Соревнования подтверждены; точные координаты трассы не установлены
-No numerical track coordinates confirmed.
+Координаты предоставлены для атласа; контур трассы не подтверждён
+44.902822, 37.956415 (supplied by the user; independent verification pending).
 
 - [МФР — Кубок России и технический организатор](https://www.mfr.ru/news/tretiy-etap-kubka-rossii-po-motokrossu-v-blizhayshie-vykhodnye/)
 - [Кубань 24 — анонс чемпионата края 2026](https://kubantv.ru/sport/cempionat-krasnodarskogo-kraia-po-motokrossu-proidet-v-krymske)
