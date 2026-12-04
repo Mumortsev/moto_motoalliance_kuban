@@ -1427,3 +1427,14 @@ body.track-map-open{overflow:hidden}
 .track-pill-btn{min-width:0;height:100%;overflow-wrap:anywhere;white-space:normal}
 .track-pill-btn strong,.track-pill-btn span{display:block;white-space:normal;overflow-wrap:anywhere}
 #trackCoordsOut{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+
+/* Federation trust bridge: links deliberately lead to the relevant service areas. */
+.fed-trust{padding-top:24px;padding-bottom:24px;border-bottom:1px solid var(--border-steel);background:linear-gradient(120deg,rgba(240,190,93,.055),transparent 65%)}
+.fed-trust-intro{max-width:760px;margin:12px 0 18px;font-size:13px;line-height:1.75;color:var(--text-muted)}
+.fed-trust-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fed-trust-card{display:flex;flex-direction:column;gap:8px;min-width:0;padding:16px;background:#141822;border:1px solid var(--border-steel);color:var(--text-muted);font-size:12px;line-height:1.5;text-decoration:none;transition:border-color .2s,background .2s}
+.fed-trust-card:hover,.fed-trust-card:focus-visible{border-color:var(--gold);background:#1b1b20}
+.fed-trust-card strong{font-family:var(--font-cond);font-size:17px;color:#fff;text-transform:uppercase;line-height:1.25}
+.fed-trust-num,.fed-trust-link{font-family:var(--font-cond);font-size:12px;color:var(--gold);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.fed-trust-link{margin-top:auto;padding-top:10px;border-top:1px solid var(--border-steel)}
+@media(max-width:640px){.fed-trust-grid{grid-template-columns:1fr}.fed-trust-card{padding:14px}}
