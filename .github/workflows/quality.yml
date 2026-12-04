@@ -1,0 +1,28 @@
+name: Quality checks
+on:
+  push:
+    branches: [quality-improvement]
+  pull_request:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements-build.txt playwright
+      - run: python build_site.py
+      - run: node --check assets/site.js
+      - run: python -m unittest discover -s tests -p 'test_*.py'
+      - run: playwright install --with-deps chromium
+      - run: python tests/browser_check.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quality-preview
+          path: |
+            _site
+            tests/results.json
+          retention-days: 7

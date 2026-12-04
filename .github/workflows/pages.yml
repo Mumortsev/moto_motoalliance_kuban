@@ -1,23 +1,16 @@
 name: Deploy Moto Alliance demo to GitHub Pages
-
 on:
   push:
     branches: [main]
-    paths:
-      - index.html
-      - images/**
-      - .github/workflows/pages.yml
+    paths: [index.html, assets/**, images/**, build_site.py, requirements-build.txt, .github/workflows/pages.yml]
   workflow_dispatch:
-
 permissions:
   contents: read
   pages: write
   id-token: write
-
 concurrency:
   group: pages
   cancel-in-progress: false
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -26,12 +19,11 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Prepare static demo only
-        run: |
-          mkdir -p _site
-          cp index.html _site/
-          cp -R images _site/images
-          touch _site/.nojekyll
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements-build.txt
+      - run: python build_site.py
       - uses: actions/configure-pages@v5
         with:
           enablement: true

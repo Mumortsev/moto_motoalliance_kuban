@@ -1,0 +1,10 @@
+# Quality-improvement branch
+Baseline: main commit 5a1a043534d107b11470cf7761fbc9673ec2c04c. Main is not changed.
+Run: pip install -r requirements-build.txt; python build_site.py; PORT=8080 python server.py.
+Static preview: python -m http.server 8080 --directory _site; open /?demo=1.
+Default is an unapproved, noindex demo. Real leads and online AI are disabled.
+Production requires approved content, contact information, a privacy notice and verified consent wording, PUBLIC_URL/PUBLIC_ORIGIN, SMTP credentials and a successful end-to-end delivery test. Configure AI_MODE=online and AI_ENABLED=true only after owner approval, model verification and catalog integration. AI_MODE=off hides the feature. SMTP uses TLS; acceptance means SMTP accepted the message, not inbox receipt.
+Reverse proxy must use HTTPS and enforce rate limits (in-process limits are basic, IP behind proxy may be shared). Set resource budgets and monitoring before production. No persistent CRM or inbox queue is included.
+SEO routes are built with unique titles and descriptions; noindex until approved. Sitemap is emitted only for approved builds. Search ranking, structured data and actual business details need owner confirmation. Route pages currently share the SPA shell; server-rendered route-specific copy is a subsequent SEO improvement.
+Images optimized in build if Pillow available, original assets remain. External Google Fonts/Leaflet/tiles need network. No production changes have been deployed.
+Tests: node --check assets/site.js; python -m unittest discover -s tests -p 'test_*.py'; playwright install chromium; python tests/browser_check.py.

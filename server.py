@@ -1,321 +1,173 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""
-МОТО-АЛЬЯНС КУБАНЬ — Production HTTP-сервер для Amvera / Docker
-Порт: 80
-Поддержка DeepInfra / DeepSeek с кэшированием
-"""
+"""Same-origin HTTP adapter. Public files are restricted to the generated site."""
+import collections, hashlib, json, os, re, smtplib, ssl, threading, time, urllib.error, urllib.request, uuid
+from email.message import EmailMessage
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+from mimetypes import guess_type
 
-import http.server
-import socketserver
-import json
-import urllib.request
-import urllib.error
-import os
-import hashlib
-import re
-import sys
-
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-ENV_PATH = os.path.join(BASE_DIR, '.env')
-SYSTEM_PROMPT_PATH = os.path.join(BASE_DIR, 'system_prompt.txt')
-
-def get_html_file():
-    for name in ['index.html', 'gemini-code-1792671903411.html']:
-        path = os.path.join(BASE_DIR, name)
-        if os.path.exists(path):
-            return path
-    return os.path.join(BASE_DIR, 'index.html')
-
-# 1. Чтение переменных окружения (Приоритет: Amvera os.environ -> .env -> defaults)
-def load_env():
-    env = {
-        'DEEPINFRA_API_KEY': '',
-        'DEEPINFRA_MODEL': 'deepseek-ai/DeepSeek-V4.1-Flash-1017',
-        'CACHE_ENABLED': 'true',
-        'PORT': '80'
-    }
-
-    # 1.1 Системные переменные окружения Amvera / Docker имеют высший приоритет
-    for key in ['DEEPINFRA_API_KEY', 'DEEPINFRA_MODEL', 'CACHE_ENABLED', 'PORT']:
-        val = os.environ.get(key)
-        if val is not None and val.strip():
-            env[key] = val.strip()
-
-    # 1.2 Дочитываем .env если переменной нет в os.environ
-    if os.path.exists(ENV_PATH):
-        try:
-            with open(ENV_PATH, 'r', encoding='utf-8') as f:
-                for line in f:
-                    line = line.strip()
-                    if not line or line.startswith('#'):
-                        continue
-                    if '=' in line:
-                        k, v = line.split('=', 1)
-                        k = k.strip()
-                        v = v.strip().strip('"').strip("'")
-                        if not env.get(k):
-                            env[k] = v
-        except Exception as e:
-            print(f"[ENV WARN] Ошибка чтения .env: {e}")
-
-    # В контейнере всегда слушаем порт 80
-    if not env.get('PORT') or os.environ.get('PORT') == '80':
-        env['PORT'] = '80'
-
-    return env
-
-# 2. Чтение системного промта
-def load_system_prompt():
-    if os.path.exists(SYSTEM_PROMPT_PATH):
-        try:
-            with open(SYSTEM_PROMPT_PATH, 'r', encoding='utf-8') as f:
-                return f.read().strip()
-        except Exception:
-            pass
-    return "Ты главный инженер мотомастерской. Отвечай строго валидным JSON с полями: code, riskClass, riskText, title, desc, service, time, price, advice."
-
-# 3. Менеджер кэша
-def get_cache_file():
-    if os.path.exists('/data') and os.access('/data', os.W_OK):
-        d = '/data/.cache'
-        os.makedirs(d, exist_ok=True)
-        return os.path.join(d, 'ai_cache.json')
-    local_dir = os.path.join(BASE_DIR, '.cache')
-    os.makedirs(local_dir, exist_ok=True)
-    return os.path.join(local_dir, 'ai_cache.json')
-
-def load_cache():
-    cache_file = get_cache_file()
-    if os.path.exists(cache_file):
-        try:
-            with open(cache_file, 'r', encoding='utf-8') as f:
-                return json.load(f)
-        except Exception:
-            return {}
-    return {}
-
-def save_cache(cache_data):
-    cache_file = get_cache_file()
-    try:
-        with open(cache_file, 'w', encoding='utf-8') as f:
-            json.dump(cache_data, f, ensure_ascii=False, indent=2)
-    except Exception as e:
-        print(f"[CACHE ERROR] Не удалось сохранить кэш в {cache_file}: {e}")
-
-# 4. HTTP Обработчик
-class MotoServerHandler(http.server.SimpleHTTPRequestHandler):
-    def end_headers(self):
-        self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
-        super().end_headers()
-
-    def do_OPTIONS(self):
-        self.send_response(200)
+ROOT = Path(os.getenv("SITE_DIR", str(Path(__file__).parent / "_site"))).resolve()
+MAX_BODY = 8192
+LOCK = threading.Lock()
+RATE = collections.OrderedDict()
+CACHE = collections.OrderedDict()
+AI_LIMIT = 4
+LEAD_LIMIT = 4
+TTL = 3600
+MAX_CACHE = 128
+MAX_RATE_KEYS = 4096
+def flag(name):
+    return os.getenv(name, "").lower() in ("1","true","yes")
+def ai_ready():
+    return flag("AI_ENABLED") and bool(os.getenv("DEEPINFRA_API_KEY"))
+def leads_ready():
+    return flag("LEADS_ENABLED") and all(os.getenv(k) for k in ("SMTP_HOST","SMTP_USER","SMTP_PASSWORD","LEAD_EMAIL")) and flag("CONTENT_APPROVED")
+def rate_allowed(ip, endpoint, limit):
+    now=time.monotonic()
+    key=(ip,endpoint)
+    with LOCK:
+        times=RATE.pop(key,[])
+        times=[t for t in times if now-t<60]
+        allowed=len(times)<limit
+        if allowed: times.append(now)
+        RATE[key]=times
+        while len(RATE)>MAX_RATE_KEYS: RATE.popitem(last=False)
+        return allowed
+def valid_phone(v):
+    return isinstance(v,str) and len(v)<=30 and bool(re.fullmatch(r"\+?[\d\s().-]+",v)) and 10<=len(re.sub(r"\D","",v))<=15
+def text_field(data,key,maxlen,required=False):
+    v=data.get(key,"")
+    if not isinstance(v,str) or len(v)>maxlen or (required and not v.strip()):
+        raise ValueError(key)
+    return v.strip()
+def validate_lead(d):
+    if not isinstance(d,dict) or d.get("consent") is not True: raise ValueError("consent")
+    kind=d.get("kind")
+    if kind not in ("service","import"): raise ValueError("kind")
+    contact=text_field(d,"contact",30,True)
+    if not valid_phone(contact): raise ValueError("contact")
+    model=text_field(d,"model",120,kind=="service")
+    details=text_field(d,"details",2000)
+    if kind=="import":
+        if not (model or details): raise ValueError("details")
+        return {"kind":kind,"contact":contact,"model":model,"details":details}
+    div=d.get("division")
+    if div not in ("custom","cross"): raise ValueError("division")
+    ids=d.get("service_ids")
+    if not isinstance(ids,list) or not 1<=len(ids)<=8 or any(not isinstance(i,str) or not re.fullmatch(div+r"-[0-7]",i) for i in ids) or len(set(ids))!=len(ids): raise ValueError("services")
+    return {"kind":kind,"contact":contact,"model":model,"division":div,"subclass":text_field(d,"subclass",120,True),"service_ids":ids,"details":details}
+def deliver_lead(d,ref):
+    msg=EmailMessage()
+    msg["Subject"]="MotoAlliance request "+ref
+    msg["From"]=os.getenv("SMTP_FROM",os.environ["SMTP_USER"])
+    msg["To"]=os.environ["LEAD_EMAIL"]
+    msg.set_content("Новая заявка "+ref+"\n"+json.dumps(d,ensure_ascii=False,indent=2))
+    host=os.environ["SMTP_HOST"];port=int(os.getenv("SMTP_PORT","465"))
+    context=ssl.create_default_context()
+    if port==465:
+        with smtplib.SMTP_SSL(host,port,timeout=10,context=context) as smtp:
+            smtp.login(os.environ["SMTP_USER"],os.environ["SMTP_PASSWORD"]);smtp.send_message(msg)
+    else:
+        with smtplib.SMTP(host,port,timeout=10) as smtp:
+            smtp.ehlo();smtp.starttls(context=context);smtp.ehlo();smtp.login(os.environ["SMTP_USER"],os.environ["SMTP_PASSWORD"]);smtp.send_message(msg)
+def validate_ai(d):
+    if not isinstance(d,dict): raise ValueError("body")
+    q=text_field(d,"query",500,True)
+    div=d.get("division");mode=d.get("mode")
+    if div not in ("custom","cross") or mode not in ("defect","tuning","maintenance"): raise ValueError("mode")
+    return q,div,mode
+def diagnose(d):
+    q,div,mode=validate_ai(d)
+    model=os.getenv("DEEPINFRA_MODEL","deepseek-ai/DeepSeek-V4.1-Flash-1017")
+    prompt=("Ты помощник по предварительной консультации мотоциклиста. "
+            "Не утверждай, что провёл диагностику, не обещай безопасность движения, не выдумывай цены, сроки, услуги компании. "
+            "При признаках опасной неисправности рекомендуй прекратить эксплуатацию и обратиться к механику. "
+            "Верни JSON со строками code,riskClass,riskText,title,desc,service,advice. "
+            "service должен быть 'Индивидуальный расчёт', пока каталог не согласован.")
+    key=hashlib.sha256(json.dumps([model,prompt,div,mode,q],ensure_ascii=False).encode()).hexdigest()
+    with LOCK:
+        item=CACHE.pop(key,None)
+        if item and time.monotonic()-item[0]<TTL:
+            CACHE[key]=item
+            return dict(item[1],cached=True)
+    payload={"model":model,"messages":[{"role":"system","content":prompt},{"role":"user","content":json.dumps({"division":div,"mode":mode,"query":q},ensure_ascii=False)}],"temperature":0.2,"max_tokens":800,"response_format":{"type":"json_object"}}
+    req=urllib.request.Request("https://api.deepinfra.com/v1/openai/chat/completions",data=json.dumps(payload).encode(),headers={"Authorization":"Bearer "+os.environ["DEEPINFRA_API_KEY"],"Content-Type":"application/json"})
+    with urllib.request.urlopen(req,timeout=30) as resp:
+        raw=json.loads(resp.read(65536))
+    item=json.loads(raw["choices"][0]["message"]["content"])
+    if not isinstance(item,dict): raise ValueError("response")
+    clean={k:str(item.get(k,""))[:1500] for k in ("code","riskClass","riskText","title","desc","advice")}
+    if not clean["desc"]: raise ValueError("response")
+    clean["service"]="Индивидуальный расчёт";clean["cached"]=False
+    if clean["riskClass"] not in ("risk-green","risk-yellow","risk-red"): clean["riskClass"]="risk-yellow"
+    with LOCK:
+        CACHE[key]=(time.monotonic(),clean)
+        while len(CACHE)>MAX_CACHE: CACHE.popitem(last=False)
+    return clean
+class Handler(BaseHTTPRequestHandler):
+    protocol_version="HTTP/1.1"
+    def setup(self):
+        super().setup();self.connection.settimeout(20)
+    def log_message(self,fmt,*args):
+        # Do not log user-entered content or query strings.
+        pass
+    def headers_common(self,typ,length,cache="no-store"):
+        self.send_header("Content-Type",typ);self.send_header("Content-Length",str(length))
+        self.send_header("Cache-Control",cache);self.send_header("X-Content-Type-Options","nosniff")
+        self.send_header("Referrer-Policy","strict-origin-when-cross-origin");self.send_header("X-Frame-Options","DENY")
+        self.send_header("Permissions-Policy","camera=(), microphone=(), geolocation=()")
         self.end_headers()
-
+    def json_response(self,status,data):
+        body=json.dumps(data,ensure_ascii=False).encode()
+        self.send_response(status);self.headers_common("application/json; charset=utf-8",len(body))
+        if self.command!="HEAD": self.wfile.write(body)
+    def do_HEAD(self): self.do_GET()
     def do_GET(self):
-        # Отдача главного HTML файла для корня и /index.html
-        if self.path in ['/', '/index.html'] or self.path.startswith('/?'):
-            html_path = get_html_file()
-            if os.path.exists(html_path):
-                self.send_response(200)
-                self.send_header('Content-Type', 'text/html; charset=utf-8')
-                self.end_headers()
-                with open(html_path, 'rb') as f:
-                    self.wfile.write(f.read())
-                return
-
-        # API проверки статуса сервера и модели
-        elif self.path == '/api/status':
-            env = load_env()
-            cache = load_cache()
-            has_key = bool(env.get('DEEPINFRA_API_KEY')) and env.get('DEEPINFRA_API_KEY') != 'your_deepinfra_api_key_here'
-            resp = {
-                'configured': has_key,
-                'model': env.get('DEEPINFRA_MODEL'),
-                'port': env.get('PORT', '80'),
-                'cached_items': len(cache),
-                'cache_path': get_cache_file(),
-                'status': 'ready'
-            }
-            self.send_response(200)
-            self.send_header('Content-Type', 'application/json; charset=utf-8')
-            self.end_headers()
-            self.wfile.write(json.dumps(resp, ensure_ascii=False).encode('utf-8'))
-            return
-
-        super().do_GET()
-
+        path=urlsplit(self.path).path
+        if path=="/api/status":
+            return self.json_response(200,{"ai_enabled":ai_ready(),"leads_enabled":leads_ready()})
+        # Only known routes and asset trees. Never serve repository or env files.
+        routes={"/":"index.html","/index.html":"index.html","/custom/":"custom/index.html","/cross-enduro/":"cross-enduro/index.html","/import/":"import/index.html","/federation/":"federation/index.html","/robots.txt":"robots.txt","/sitemap.xml":"sitemap.xml"}
+        if path in ("/custom","/cross-enduro","/import","/federation"):
+            self.send_response(308);self.send_header("Location",path+"/");self.headers_common("text/plain",0);return
+        if path in routes: rel=routes[path]
+        elif re.fullmatch(r"/(?:assets|images)/[a-zA-Z0-9_.-]+\.(?:css|js|jpg|jpeg|png|webp|woff2|svg)",path): rel=path[1:]
+        else: return self.json_response(404,{"error":"Not found"})
+        p=(ROOT/rel).resolve()
+        if not p.is_relative_to(ROOT) or not p.is_file():return self.json_response(404,{"error":"Not found"})
+        body=p.read_bytes()
+        self.send_response(200);self.headers_common((guess_type(p.name)[0] or "application/octet-stream")+("; charset=utf-8" if p.suffix in (".html",".js",".css",".txt",".xml") else ""),len(body),"public, max-age=3600" if rel.startswith(("assets/","images/")) else "no-cache")
+        if self.command!="HEAD": self.wfile.write(body)
     def do_POST(self):
-        if self.path == '/api/diagnose':
-            content_length = int(self.headers.get('Content-Length', 0))
-            body = self.rfile.read(content_length).decode('utf-8', errors='ignore')
-
-            try:
-                data = json.loads(body)
-            except Exception:
-                self.send_response(400)
-                self.send_header('Content-Type', 'application/json; charset=utf-8')
-                self.end_headers()
-                self.wfile.write(b'{"error": "Invalid JSON"}')
-                return
-
-            query = data.get('query', '').strip()
-            division = data.get('division', 'custom')
-            mode = data.get('mode', 'defect')
-
-            if not query:
-                self.send_response(400)
-                self.send_header('Content-Type', 'application/json; charset=utf-8')
-                self.end_headers()
-                self.wfile.write(b'{"error": "Query is empty"}')
-                return
-
-            env = load_env()
-            api_key = env.get('DEEPINFRA_API_KEY', '').strip()
-            model = env.get('DEEPINFRA_MODEL', 'deepseek-ai/DeepSeek-V4.1-Flash-1017')
-            cache_enabled = env.get('CACHE_ENABLED', 'true').lower() == 'true'
-
-            system_prompt = load_system_prompt()
-
-            # Формирование хэша кэша: sha256(division + mode + query + model)
-            cache_key = hashlib.sha256(f"{division}:{mode}:{model}:{query.lower()}".encode('utf-8')).hexdigest()
-
-            # 4.1 Проверка попадания в кэш
-            if cache_enabled:
-                cache = load_cache()
-                if cache_key in cache:
-                    cached_item = cache[cache_key]
-                    cached_item['cached'] = True
-                    cached_item['model'] = model
-                    print(f"[CACHE HIT] Запрос «{query}» отдан мгновенно из кэша.")
-                    self.send_response(200)
-                    self.send_header('Content-Type', 'application/json; charset=utf-8')
-                    self.end_headers()
-                    self.wfile.write(json.dumps(cached_item, ensure_ascii=False).encode('utf-8'))
-                    return
-
-            # 4.2 Проверка наличия ключа API
-            if not api_key or api_key == 'your_deepinfra_api_key_here':
-                self.send_response(503)
-                self.send_header('Content-Type', 'application/json; charset=utf-8')
-                self.end_headers()
-                self.wfile.write(json.dumps({
-                    "error": "API ключ не настроен.",
-                    "code": "#CFG-KEY",
-                    "riskClass": "risk-yellow",
-                    "riskText": "Требуется ключ",
-                    "title": "Интеграция ИИ ожидает настройки",
-                    "desc": "Укажите DEEPINFRA_API_KEY в переменных окружения панели Amvera.",
-                    "service": "Подключение DeepInfra API",
-                    "time": "1 минута",
-                    "price": "Бесплатно",
-                    "advice": "Зайдите в панель Amvera -> Настройки -> Переменные и вставьте ваш ключ."
-                }, ensure_ascii=False).encode('utf-8'))
-                return
-
-            # 4.3 Формирование промта для DeepSeek
-            mode_names = {
-                'defect': 'Инструментальная дефектовка и поиск неисправностей',
-                'tuning': 'Программа спортивного/кастом тюнинга и модернизации',
-                'maintenance': 'Регламентное техническое обслуживание (ТО)'
-            }
-            mode_desc = mode_names.get(mode, 'Техническая экспертиза')
-            division_desc = 'Тяжелый кастом, чопперы, бобберы и моторы V-Twin (Harley-Davidson, Indian)' if division == 'custom' else 'Спортивный дивизион мотокросса и хард-эндуро 2Т / 4Т (KTM, Husqvarna, GasGas, WP)'
-
-            user_content = f"Дивизион: {division_desc}\nТип операции: {mode_desc}\nЗапрос/симптом клиента: «{query}»\nСформируй техническую карточку по регламенту."
-
-            payload = {
-                "model": model,
-                "messages": [
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_content}
-                ],
-                "temperature": 0.2,
-                "max_tokens": 800,
-                "response_format": {"type": "json_object"}
-            }
-
-            headers = {
-                "Authorization": f"Bearer {api_key}",
-                "Content-Type": "application/json",
-                "User-Agent": "MotoKuban-Amvera-Production/1.0"
-            }
-
-            req = urllib.request.Request(
-                "https://api.deepinfra.com/v1/openai/chat/completions",
-                data=json.dumps(payload).encode('utf-8'),
-                headers=headers,
-                method='POST'
-            )
-
-            try:
-                with urllib.request.urlopen(req, timeout=40) as response:
-                    res_body = response.read().decode('utf-8')
-                    res_json = json.loads(res_body)
-                    content_text = res_json['choices'][0]['message']['content'].strip()
-
-                    clean_text = re.sub(r'^```json\s*', '', content_text)
-                    clean_text = re.sub(r'\s*```$', '', clean_text)
-                    result_data = json.loads(clean_text)
-                    result_data['cached'] = False
-                    result_data['model'] = model
-
-                    # Сохраняем в кэш
-                    if cache_enabled:
-                        cache = load_cache()
-                        cache[cache_key] = result_data
-                        save_cache(cache)
-                        print(f"[CACHE SAVED] Ответ для «{query}» сохранен в кэш.")
-
-                    self.send_response(200)
-                    self.send_header('Content-Type', 'application/json; charset=utf-8')
-                    self.end_headers()
-                    self.wfile.write(json.dumps(result_data, ensure_ascii=False).encode('utf-8'))
-                    return
-
-            except urllib.error.HTTPError as e:
-                err_body = e.read().decode('utf-8', errors='ignore')
-                print(f"[API ERROR] HTTP {e.code}: {err_body}")
-                self.send_response(502)
-                self.send_header('Content-Type', 'application/json; charset=utf-8')
-                self.end_headers()
-                self.wfile.write(json.dumps({"error": f"DeepInfra API error: {e.code}", "details": err_body}, ensure_ascii=False).encode('utf-8'))
-                return
-            except Exception as e:
-                print(f"[API ERROR] Exception: {e}")
-                self.send_response(500)
-                self.send_header('Content-Type', 'application/json; charset=utf-8')
-                self.end_headers()
-                self.wfile.write(json.dumps({"error": str(e)}, ensure_ascii=False).encode('utf-8'))
-                return
-
-def run_server():
-    env = load_env()
-    # Строго порт 80 (или значение PORT из окружения)
-    port = int(env.get('PORT', 80))
-    os.chdir(BASE_DIR)
-
-    http.server.ThreadingHTTPServer.allow_reuse_address = True
-    print(f"Запуск на 0.0.0.0:{port}...")
-    sys.stdout.flush()
-    with http.server.ThreadingHTTPServer(("0.0.0.0", port), MotoServerHandler) as httpd:
-        print("="*60)
-        print("  МОТО-АЛЬЯНС КУБАНЬ // PRODUCTION СЕРВЕР ЗАПУЩЕН")
-        print("="*60)
-        print(f"  Хост:         0.0.0.0")
-        print(f"  Порт:         {port}")
-        print(f"  Модель ИИ:    {env.get('DEEPINFRA_MODEL')}")
-        print(f"  API Ключ:     {'[OK: УКАЗАН]' if env.get('DEEPINFRA_API_KEY') and env.get('DEEPINFRA_API_KEY') != 'your_deepinfra_api_key_here' else '[НЕ УКАЗАН - задайте в переменных окружения Amvera]'}")
-        print(f"  Кэширование:  {env.get('CACHE_ENABLED')} (Файл: {get_cache_file()})")
-        print("="*60)
-        sys.stdout.flush()
-        try:
-            httpd.serve_forever()
-        except KeyboardInterrupt:
-            print("\nСервер остановлен.")
-
-if __name__ == '__main__':
-    run_server()
+        if self.path not in ("/api/leads","/api/diagnose"):return self.json_response(404,{"error":"Not found"})
+        origin=self.headers.get("Origin")
+        if origin:
+            allowed=os.getenv("PUBLIC_ORIGIN","").rstrip("/")
+            if not allowed or origin!=allowed:return self.json_response(403,{"error":"Origin not allowed"})
+        if self.headers.get("Content-Type","").split(";")[0]!="application/json":
+            return self.json_response(415,{"error":"Expected JSON"})
+        try: n=int(self.headers.get("Content-Length","0"))
+        except ValueError: n=0
+        if not 0<n<=MAX_BODY:
+            self.close_connection=True;return self.json_response(413,{"error":"Invalid request size"})
+        try: d=json.loads(self.rfile.read(n))
+        except (ValueError,UnicodeError):return self.json_response(400,{"error":"Invalid JSON"})
+        if not rate_allowed(self.client_address[0],self.path,AI_LIMIT if self.path.endswith("diagnose") else LEAD_LIMIT):return self.json_response(429,{"error":"Too many requests"})
+        if self.path.endswith("leads"):
+            try: lead=validate_lead(d)
+            except ValueError:return self.json_response(400,{"error":"Invalid request"})
+            if not leads_ready():return self.json_response(503,{"error":"Lead delivery disabled"})
+            ref=uuid.uuid4().hex[:12]
+            try: deliver_lead(lead,ref)
+            except Exception:return self.json_response(502,{"error":"Delivery not confirmed"})
+            return self.json_response(201,{"accepted":True,"id":ref})
+        try: validate_ai(d)
+        except ValueError:return self.json_response(400,{"error":"Invalid request"})
+        if not ai_ready():return self.json_response(503,{"error":"AI disabled"})
+        try: result=diagnose(d)
+        except Exception:return self.json_response(502,{"error":"AI unavailable"})
+        return self.json_response(200,result)
+if __name__=="__main__":
+    if not (ROOT/"index.html").is_file():raise SystemExit("Run python build_site.py first")
+    ThreadingHTTPServer(("0.0.0.0",int(os.getenv("PORT","80"))),Handler).serve_forever()
