@@ -44,7 +44,7 @@
       if(!['#importSec','#federation','#workshop'].includes(hash))url.hash=hash;
       if(url.href!==location.href)history.pushState(null,'',url.href);
     }
-    function navigateDivision(div){switchDivision(div);setView('workshop');routeHash('#workshop')}
+    function navigateDivision(div){toggleMenu(false);if(div!==currentDiv||!divisionInitialized)switchDivision(div);setView('workshop');routeHash('#workshop');window.scrollTo({top:0,behavior:scrollMode()})}
     function routeFromPath(){const p=location.pathname.slice(siteBase.pathname.length).replace(/index\.html$/,'').replace(/\/$/,'');return p==='import'?'import':p==='federation'?'federation':p==='cross-enduro'?'cross':'custom'}
     let mapLibraryPromise;
     function ensureMapLibrary(){
@@ -57,11 +57,27 @@
         script.onload=()=>{clearTimeout(timer);resolve()};script.onerror=()=>{clearTimeout(timer);mapLibraryPromise=null;resolve()};document.head.append(script);
       });return mapLibraryPromise;
     }
+    function updateTheme(theme){
+      const body=document.body;
+      for(const mode of ['custom','cross','import','federation']) body.classList.toggle('mode-'+mode,mode===theme);
+      body.dataset.theme=theme;
+      document.querySelectorAll('#modeToggleBar [data-theme]').forEach(tab=>{
+        const active=tab.dataset.theme===theme;
+        tab.classList.toggle('active',active);
+        if(active)tab.setAttribute('aria-current','page');else tab.removeAttribute('aria-current');
+      });
+    }
     function setView(view){
-      activeView=view;document.getElementById('workshopPage').classList.toggle('hidden',view!=='workshop');
+      const previous=activeView;activeView=view;
+      updateTheme(view==='workshop'?currentDiv:view);
+      if(previous!==view){
+        document.body.classList.remove('theme-flash');
+        void document.body.offsetWidth;
+        document.body.classList.add('theme-flash');
+      }document.getElementById('workshopPage').classList.toggle('hidden',view!=='workshop');
       document.getElementById('federationPage').classList.toggle('active',view==='federation');
       document.getElementById('motoImportPage').hidden=view!=='import';
-      document.getElementById('modeToggleBar').style.display=view==='workshop'?'grid':'none';
+      document.getElementById('modeToggleBar').style.display='grid';
       document.title=view==='import'?'Мотоциклы под заказ — Мото-Альянс Кубань':view==='federation'?'Мотоспорт Кубани — Мото-Альянс Кубань':currentDiv==='cross'?'Кросс и эндуро — Мото-Альянс Кубань':'Мото-Альянс Кубань — мотомастерская';
       const root=document.getElementById(view==='workshop'?'workshopPage':view==='import'?'motoImportPage':'federationPage');
       root.querySelectorAll('.reveal-up').forEach(e=>e.classList.add('revealed'));
@@ -177,9 +193,7 @@
       void document.body.offsetWidth; // trigger reflow
       document.body.classList.add('theme-flash');
 
-      document.body.classList.toggle('mode-cross', div === 'cross');
-      document.getElementById('btnCustom').classList.toggle('active', div === 'custom');
-      document.getElementById('btnCross').classList.toggle('active', div === 'cross');
+      if(activeView==='workshop')updateTheme(div);
 
       const data = divisionData[div];
 
@@ -227,8 +241,7 @@
       renderSubclasses(data.subclasses);
       renderCalcServices(data.calcServices);
       recalc();
-      document.getElementById('btnCustom').setAttribute('aria-pressed',String(div==='custom'));
-      document.getElementById('btnCross').setAttribute('aria-pressed',String(div==='cross'));
+      if(activeView==='workshop')updateTheme(div);
     }
 
     function renderServices(list) {

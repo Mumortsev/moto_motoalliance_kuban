@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>МОТО-АЛЬЯНС КУБАНЬ // Кастом-Цех, Ремонт и Спортивная База КК</title>
+  <title>МОТО-АЛЬЯНС КУБАНЬ // Кастом-Цех, Ремонт и Мотоспорт</title>
   <meta name="description" content="Штучный кастом V-Twin, глубокий ребилд моторов Harley-Davidson, гоночная настройка подвесок WP/KYB и база Федерации Мотоспорта Кубани.">
   <meta name="theme-color" content="#07080b">
   <!-- Open Graph -->
@@ -12,9 +12,9 @@
   <meta property="og:description" content="Инженерный цех постройки кастомов, ребилд ДВС и спутниковый атлас гоночных трасс Краснодарского края.">
   <meta property="og:image" content="images/hero_custom_vtwin.jpg">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Russo+One&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/golos-text.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/russo-one.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/oswald.woff2" as="font" type="font/woff2" crossorigin>
 
   <!-- Спутниковые карты для эффекта Google Earth -->
   <!-- Leaflet loads on opening the Federation view. -->
@@ -27,7 +27,7 @@
   <div id="demoNotice" class="quality-demo" role="note">ДЕМОНСТРАЦИЯ • Услуги, цены, график и проекты приведены для примера и требуют подтверждения.</div>
   <div class="top-telemetry">
     <div>
-      <span style="color:var(--gold); font-weight:700;">КРАСНОДАР</span> • ЦЕХ & СПОРТ-БАЗА КК
+      <span style="color:var(--gold); font-weight:700;">КРАСНОДАР</span> • ЦЕХ & МОТОСПОРТ
     </div>
     <div id="companyHours">ГРАФИК УТОЧНЯЕТСЯ</div>
   </div>
@@ -40,10 +40,6 @@
       </div>
 
       <div class="header-controls">
-        <!-- ЯРКАЯ КЛИКАБЕЛЬНАЯ КНОПКА ФЕДЕРАЦИИ -->
-        <button class="fed-nav-trigger" onclick="showFederationView()">
-          ФЕДЕРАЦИЯ КК ❯
-        </button>
         <!-- КНОПКА МЕНЮ -->
         <button class="burger-btn" onclick="toggleMenu(true)" aria-label="Открыть меню" aria-controls="mobileDrawer" aria-expanded="false">
           <span></span><span></span><span></span>
@@ -51,16 +47,21 @@
       </div>
     </div>
 
-    <!-- ПЕРЕКЛЮЧАТЕЛЬ ДИВИЗИОНОВ 50/50 -->
-    <div class="mode-toggle-bar" id="modeToggleBar">
-      <div class="mode-indicator-slider" id="modeSlider"></div>
-      <button class="mode-tab-btn active" id="btnCustom" onclick="navigateDivision('custom')">
-        Тяжёлый Кастом & V-Twin
-      </button>
-      <button class="mode-tab-btn" id="btnCross" onclick="navigateDivision('cross')">
-        Кросс и Эндуро Дивизион
-      </button>
-    </div>
+    <!-- Четыре равноправных направления -->
+    <nav class="mode-toggle-bar" id="modeToggleBar" aria-label="Основные направления">
+      <a class="mode-tab-btn active" id="btnCustom" data-theme="custom" href="./" aria-current="page" onclick="if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) { event.preventDefault(); navigateDivision('custom'); }">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-3 3-3-3z"/></svg><span>Тяжёлый кастом</span>
+      </a>
+      <a class="mode-tab-btn" id="btnCross" data-theme="cross" href="cross-enduro/" onclick="if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) { event.preventDefault(); navigateDivision('cross'); }">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2 19 7-13 4 7 3-5 6 11H2z"/><path d="m7 10 2 2 2-2"/></svg><span>Кросс и эндуро</span>
+      </a>
+      <a class="mode-tab-btn" id="btnImport" data-theme="import" href="import/" onclick="if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) { event.preventDefault(); openMotoImport(); }">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg><span>Аукционы</span>
+      </a>
+      <a class="mode-tab-btn" id="btnFederation" data-theme="federation" href="federation/" onclick="if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) { event.preventDefault(); showFederationView(); }">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v6a4 4 0 0 1-8 0V3zM8 5H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 13v5m-4 3h8m-7-3h6"/></svg><span>Федерация</span>
+      </a>
+    </nav>
   </header>
 
   <!-- МОБИЛЬНОЕ ВЫДВИЖНОЕ МЕНЮ (БУРГЕР) -->
@@ -86,10 +87,10 @@
         </a>
 
         <a href="import/" class="import-nav-link" onclick="event.preventDefault(); openMotoImport();">
-          <span>05. Мотоциклы под заказ</span><span>❯</span>
+          <span>05. Аукционы / мотоциклы под заказ</span><span>❯</span>
         </a>
-        <a href="federation/" onclick="event.preventDefault(); showFederationView();" style="border-color:var(--gold); color:var(--gold);">
-          <span>Федерация Мотоспорта КК</span><span>❯</span>
+        <a href="federation/" onclick="event.preventDefault(); showFederationView();" class="federation-nav-link">
+          <span>Федерация</span><span>❯</span>
         </a>
       </div>
     </div>

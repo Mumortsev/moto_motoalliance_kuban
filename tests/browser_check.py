@@ -67,6 +67,37 @@ with sync_playwright() as p:
         page.goto(url+"cross-enduro/?demo=1")
         expect("mode-cross" in page.locator("body").get_attribute("class"))
     check("all route entries",routes)
+    def four_themes():
+        page.goto(url+"?demo=1")
+        for width in (320,390,768,1024,1440,2560):
+            page.set_viewport_size({"width":width,"height":900})
+            for id,theme,color,target in (("btnCustom","custom","#ff5500","#workshopPage"),("btnCross","cross","#00f0ff","#workshopPage"),("btnImport","import","#a3e635","#motoImportPage"),("btnFederation","federation","#f0be5d","#federationPage")):
+                page.locator("#"+id).click()
+                expect(page.locator(target).is_visible())
+                expect(page.locator("#modeToggleBar").is_visible())
+                expect(page.locator("#modeToggleBar [aria-current=page]").count()==1)
+                expect(page.locator("#"+id).get_attribute("aria-current")=="page")
+                expect(page.locator("body").get_attribute("data-theme")==theme)
+                expect(page.locator("body").evaluate("e=>getComputedStyle(e).getPropertyValue('--primary').trim().toLowerCase()")==color)
+                for tab in page.locator("#modeToggleBar .mode-tab-btn").all():
+                    rect=tab.bounding_box()
+                    expect(rect["x"]>=0 and rect["x"]+rect["width"]<=width+1)
+            columns=page.locator("#modeToggleBar").evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length")
+            expect(columns==(4 if width>=820 else 2))
+        page.reload()
+        expect(page.locator("#btnFederation").get_attribute("aria-current")=="page")
+        page.go_back()
+        expect(page.locator("#btnImport").get_attribute("aria-current")=="page")
+    check("four color themes and responsive persistent navigation",four_themes)
+    def fonts():
+        page.goto(url+"?demo=1")
+        loaded=page.evaluate("""async()=>{await Promise.all([document.fonts.load('400 14px "Golos Text"','Мотоциклы ABC'),document.fonts.load('700 14px Oswald','Мотоциклы ABC'),document.fonts.load('400 20px "Russo One"','Мотоциклы ABC')]);return [...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family)}""")
+        expect(len(loaded)>=3)
+        for font in ("golos-text","oswald","russo-one"):
+            response=page.request.get(url+"assets/"+font+".woff2")
+            expect(response.ok and response.body()[:4]==b"wOF2")
+        expect(page.locator('link[href*="fonts.googleapis.com"],link[href*="fonts.gstatic.com"]').count()==0)
+    check("local WOFF2 fonts with Cyrillic and Latin",fonts)
     def history():
         page.goto(url+"?demo=1")
         page.evaluate("openMotoImport()")

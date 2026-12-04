@@ -17,6 +17,14 @@ def main():
         dst=out/folder
         if dst.exists():shutil.rmtree(dst)
         shutil.copytree(ROOT/folder,dst)
+    # Convert full original OFL font files to WOFF2 for offline web delivery.
+    from fontTools.ttLib import TTFont
+    for name in ("golos-text","oswald","russo-one"):
+        font=TTFont(out/"assets"/(name+".ttf"))
+        font.flavor="woff2"
+        font.save(out/"assets"/(name+".woff2"))
+        font.close()
+        (out/"assets"/(name+".ttf")).unlink()
     source=(ROOT/"index.html").read_text()
     content=json.loads((ROOT/"content/company.json").read_text())
     content_script="window.MOTO_DATA="+json.dumps(content,ensure_ascii=False)+";\n"
@@ -45,6 +53,10 @@ def main():
     for route,(view,title,desc) in ROUTES.items():
         dest=out/route;dest.mkdir(exist_ok=True)
         page=source.replace('<html lang="ru">','<html lang="ru" data-route="'+view+'">',1)
+        page=page.replace("<body>",'<body class="mode-'+view+'" data-theme="'+view+'">',1)
+        if view!="custom":
+            page=page.replace('class="mode-tab-btn active" id="btnCustom" data-theme="custom" href="./" aria-current="page"','class="mode-tab-btn" id="btnCustom" data-theme="custom" href="./"')
+            page=page.replace('class="mode-tab-btn" id="'+{"cross":"btnCross","import":"btnImport","federation":"btnFederation"}[view]+'"','class="mode-tab-btn active" aria-current="page" id="'+{"cross":"btnCross","import":"btnImport","federation":"btnFederation"}[view]+'"',1)
         page=re.sub(r"<title>.*?</title>","<title>"+html.escape(title)+"</title>",page,count=1)
         page=re.sub(r'(<meta name="description" content=")[^"]*',lambda m:m[1]+html.escape(desc,quote=True),page,count=1)
         page=re.sub(r'(<meta property="og:title" content=")[^"]*',lambda m:m[1]+html.escape(title,quote=True),page,count=1)

@@ -134,7 +134,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control",cache);self.send_header("X-Content-Type-Options","nosniff")
         self.send_header("Referrer-Policy","strict-origin-when-cross-origin");self.send_header("X-Frame-Options","DENY")
         self.send_header("Permissions-Policy","camera=(), microphone=(), geolocation=()")
-        self.send_header("Content-Security-Policy","default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; img-src 'self' data: https://server.arcgisonline.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'")
+        self.send_header("Content-Security-Policy","default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https://server.arcgisonline.com; font-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'")
         self.end_headers()
     def json_response(self,status,data):
         body=json.dumps(data,ensure_ascii=False).encode()
@@ -150,7 +150,7 @@ class Handler(BaseHTTPRequestHandler):
         if path in ("/custom","/cross-enduro","/import","/federation"):
             self.send_response(308);self.send_header("Location",path+"/");self.headers_common("text/plain",0);return
         if path in routes: rel=routes[path]
-        elif re.fullmatch(r"/(?:assets|images)/[a-zA-Z0-9_.-]+\.(?:css|js|jpg|jpeg|png|webp|woff2|svg)",path): rel=path[1:]
+        elif re.fullmatch(r"/(?:assets|images)/[a-zA-Z0-9_.-]+\.(?:css|js|jpg|jpeg|png|webp|woff2|ttf|svg|txt)",path): rel=path[1:]
         else: return self.json_response(404,{"error":"Not found"})
         p=(ROOT/rel).resolve()
         if not p.is_relative_to(ROOT) or not p.is_file():return self.json_response(404,{"error":"Not found"})
