@@ -18,7 +18,11 @@ def main():
         if dst.exists():shutil.rmtree(dst)
         shutil.copytree(ROOT/folder,dst)
     source=(ROOT/"index.html").read_text()
-    script=out/"assets/site.js"
+    content=json.loads((ROOT/"content/company.json").read_text())
+    content_script="window.MOTO_DATA="+json.dumps(content,ensure_ascii=False)+";\n"
+    script=out/"assets/content.js"
+    script.write_text(content_script)
+    if approved and content.get("approved") is not True:raise SystemExit("Content must be explicitly approved in content/company.json")
     # Optional WebP optimization: preserve originals in the repository.
     try:
         from PIL import Image
@@ -35,7 +39,7 @@ def main():
         print("Pillow unavailable; original images retained.")
     mode=os.getenv("AI_MODE","demo")
     if mode not in ("demo","off","online"):raise SystemExit("Invalid AI_MODE")
-    (out/"assets/config.js").write_text("window.MOTO_CONFIG=Object.freeze("+json.dumps({"contentApproved":approved,"aiMode":mode})+");\n")
+    (out/"assets/config.js").write_text("window.MOTO_CONFIG=Object.freeze("+json.dumps({"contentApproved":approved,"aiMode":mode,"staticDemo":os.getenv("STATIC_DEMO","false").lower()=="true"})+");\n")
     for route,(view,title,desc) in ROUTES.items():
         dest=out/route;dest.mkdir(exist_ok=True)
         page=source.replace('<html lang="ru">','<html lang="ru" data-route="'+view+'">',1)
@@ -44,7 +48,20 @@ def main():
         page=re.sub(r'(<meta property="og:title" content=")[^"]*',lambda m:m[1]+html.escape(title,quote=True),page,count=1)
         page=re.sub(r'(<meta property="og:description" content=")[^"]*',lambda m:m[1]+html.escape(desc,quote=True),page,count=1)
         url=public+"/"+(route+"/" if route else "")
-        head=('<base href="../">' if route else '')+ ('<meta name="robots" content="noindex,nofollow">' if not approved else '<link rel="canonical" href="'+html.escape(url,quote=True)+'"><meta property="og:url" content="'+html.escape(url,quote=True)+'">')
+        if route: page=page.replace("<head>",'<head>\n<base href="../">',1)
+        head=('<meta name="robots" content="noindex,nofollow">' if not approved else '<link rel="canonical" href="'+html.escape(url,quote=True)+'"><meta property="og:url" content="'+html.escape(url,quote=True)+'">')
+        if view=="import":
+            page=page.replace('<main id="workshopPage">','<main id="workshopPage" class="hidden">').replace('<main id="motoImportPage" hidden>','<main id="motoImportPage">')
+        elif view=="federation":
+            page=page.replace('<main id="workshopPage">','<main id="workshopPage" class="hidden">').replace('<main id="federationPage">','<main id="federationPage" class="active">')
+        else:
+            d=content["divisions"][view]
+            page=re.sub(r'(<h1 class="hero-title" id="heroTitle">).*?(</h1>)',lambda m:m[1]+d["heroTitle"]+m[2],page,count=1,flags=re.S)
+            page=re.sub(r'(<p class="hero-lead" id="heroLead">).*?(</p>)',lambda m:m[1]+html.escape(d["heroLead"])+m[2],page,count=1,flags=re.S)
+            cards=''.join('<article class="chamfer-box service-card"><h3>'+html.escape(v["title"])+'</h3><p>'+html.escape(v["desc"])+'</p></article>' for v in d["services"])
+            page=page.replace('<div class="services-grid" id="servicesGrid"></div>','<div class="services-grid" id="servicesGrid">'+cards+'</div>')
+        if mode=="off":
+            page=page.replace('<section class="section" id="aiSec">','<section class="section" id="aiSec" hidden>')
         page=page.replace("</head>",head+"\n</head>",1)
         (dest/"index.html").write_text(page)
     (out/"robots.txt").write_text("User-agent: *\nAllow: /\n"+("Sitemap: "+public+"/sitemap.xml\n" if approved else "# Demo pages carry noindex.\n"))

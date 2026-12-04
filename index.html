@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Russo+One&display=swap" rel="stylesheet">
 
   <!-- Спутниковые карты для эффекта Google Earth -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- Leaflet loads on opening the Federation view. -->
 
   <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -36,7 +36,7 @@
   <header>
     <div class="header-row">
       <div class="brand-logo">
-        <a href="javascript:showWorkshopView()">МОТО<span>КУБАНЬ</span>ЦЕХ</a>
+        <a href="./" onclick="event.preventDefault(); showWorkshopView()">МОТО<span>КУБАНЬ</span>ЦЕХ</a>
       </div>
 
       <div class="header-controls">
@@ -54,10 +54,10 @@
     <!-- ПЕРЕКЛЮЧАТЕЛЬ ДИВИЗИОНОВ 50/50 -->
     <div class="mode-toggle-bar" id="modeToggleBar">
       <div class="mode-indicator-slider" id="modeSlider"></div>
-      <button class="mode-tab-btn active" id="btnCustom" onclick="switchDivision('custom')">
+      <button class="mode-tab-btn active" id="btnCustom" onclick="navigateDivision('custom')">
         Тяжёлый Кастом & V-Twin
       </button>
-      <button class="mode-tab-btn" id="btnCross" onclick="switchDivision('cross')">
+      <button class="mode-tab-btn" id="btnCross" onclick="navigateDivision('cross')">
         Кросс и Эндуро Дивизион
       </button>
     </div>
@@ -85,10 +85,10 @@
           <span>04. Смета работ</span><span>❯</span>
         </a>
 
-        <a href="#importSec" class="import-nav-link" onclick="event.preventDefault(); openMotoImport();">
+        <a href="import/" class="import-nav-link" onclick="event.preventDefault(); openMotoImport();">
           <span>05. Мотоциклы под заказ</span><span>❯</span>
         </a>
-        <a href="javascript:void(0)" onclick="toggleMenu(false); showFederationView();" style="border-color:var(--gold); color:var(--gold);">
+        <a href="federation/" onclick="event.preventDefault(); showFederationView();" style="border-color:var(--gold); color:var(--gold);">
           <span>Федерация Мотоспорта КК</span><span>❯</span>
         </a>
       </div>
@@ -103,7 +103,7 @@
   <!-- =========================================================================
        ВИД 1: КОММЕРЧЕСКИЙ ЦЕХ
        ========================================================================= -->
-  <div id="workshopPage">
+  <main id="workshopPage">
 
     <!-- 01 / ПЕРВЫЙ ЭКРАН HERO -->
     <section class="hero">
@@ -123,7 +123,7 @@
             ИИ-дефектовщик байка ❯
           </button>
         </div>
-        <a href="#importSec" onclick="event.preventDefault(); openMotoImport();" style="display:inline-block; margin-top:14px; color:var(--gold); font-family:var(--font-cond); font-size:14px; text-transform:uppercase;">Мотоциклы из-за рубежа под заказ ❯</a>
+        <a href="import/" onclick="event.preventDefault(); openMotoImport();" style="display:inline-block; margin-top:14px; color:var(--gold); font-family:var(--font-cond); font-size:14px; text-transform:uppercase;">Мотоциклы из-за рубежа под заказ ❯</a>
       </div>
 
       <!-- Правый стенд с фото мотоцикла: HUD-сканер телеметрии -->
@@ -266,7 +266,7 @@
     <!-- 04 / ПРОЕКТЫ -->
     <section class="section" id="projectsSec">
       <div class="section-head reveal-up">
-        <div class="section-kicker">РЕАЛЬНЫЕ КЕЙСЫ ЦЕХА</div>
+        <div class="section-kicker">ПРИМЕРЫ ПРОЕКТОВ ЦЕХА</div>
         <h2 class="section-title" id="projectsTitle">ВЫПОЛНЕННЫЕ <em>КАСТОМ-ПРОЕКТЫ</em></h2>
       </div>
       <div class="projects-stack" id="projectsGrid"></div>
@@ -318,12 +318,12 @@
       </div>
     </section>
 
-  </div>
+  </main>
 
   <!-- =========================================================================
        ВИД 2: СТРАНИЦА ФЕДЕРАЦИИ + СПУТНИК GOOGLE EARTH
        ========================================================================= -->
-  <div id="motoImportPage" hidden>
+  <main id="motoImportPage" hidden>
     <!-- MOTO IMPORT / новое независимое направление -->
     <section class="section" id="importSec" aria-labelledby="importTitle">
       <div class="import-view-nav"><span class="section-kicker">МОТО-АЛЬЯНС КУБАНЬ / IMPORT</span><button type="button" class="action-btn btn-outline" onclick="showWorkshopView()">← На главную</button></div>
@@ -337,7 +337,7 @@
           <div class="sc-num">MOTO IMPORT / INDIVIDUAL PROJECT</div>
           <h3>ОТ ЗАРУБЕЖНОГО АУКЦИОНА ДО ВАШЕГО МОТОЦИКЛА</h3>
           <p>Работаем с запросами на разные марки, модели и классы. Можно подобрать мотоцикл в хорошем состоянии либо лот с повреждениями для последующего восстановления или переделки.</p>
-          <div class="import-actions"><a class="action-btn btn-primary" href="#importRequest">Обсудить подбор ❯</a></div>
+          <div class="import-actions"><a class="action-btn btn-primary" href="import/#importRequest" onclick="event.preventDefault(); routeHash('#importRequest'); document.getElementById('importRequest').scrollIntoView({behavior:scrollMode()});">Обсудить подбор ❯</a></div>
           <p class="import-note">Возможность покупки, ввоза и итоговые условия уточняются по конкретному мотоциклу, документам и действующим ограничениям.</p>
         </div>
         <div class="import-visual">
@@ -403,13 +403,13 @@
       </div>
     </section>
 
-  </div>
+  </main>
 
-  <div id="federationPage">
+  <main id="federationPage">
     <div class="fed-hero-block">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; gap:8px;">
         <span style="font-family:var(--font-cond); color:var(--gold); font-size:12px; font-weight:700;">
-          РОО ФМСКК • АККРЕДИТОВАНА МФР
+          РОО ФМСКК • СВЕДЕНИЯ УТОЧНЯЮТСЯ
         </span>
         <button class="action-btn btn-outline" style="padding:6px 12px; font-size:11px;" onclick="showWorkshopView()">
           ← В цех кастома
@@ -427,7 +427,7 @@
     <!-- ИНТЕРАКТИВНЫЙ СПУТНИКОВЫЙ АТЛАС ЗЕМЛИ (GOOGLE EARTH СТИЛЬ) -->
     <section class="section" style="padding-top:24px;">
       <div class="section-head reveal-up">
-        <div class="section-kicker">СПУТНИКОВЫЙ ЗУМ ТРАСС В РЕАЛЬНОМ ВРЕМЕНИ</div>
+        <div class="section-kicker">СПУТНИКОВЫЙ АТЛАС ТРАСС</div>
         <h2 class="section-title">СПУТНИКОВЫЙ <em>3D-АТЛАС ТРАСС КУБАНИ</em></h2>
         <p style="font-size:12px; color:var(--text-muted);">
           Нажмите на любую трассу ниже — спутник плавно приблизит Землю прямо к треку, покажет рельеф, перепады высот и грунтовое полотно:
@@ -509,7 +509,7 @@
     <section class="section" style="background:#090b10;">
       <div class="section-head reveal-up">
         <div class="section-kicker">РЕГЛАМЕНТ СПОРТИВНОЙ ТЕХКОМИССИИ МФР</div>
-        <h2 class="section-title">ОФИЦИАЛЬНЫЕ КЛАССЫ <em>И ТЕХКОМИССИЯ</em></h2>
+        <h2 class="section-title">КЛАССЫ <em>И ТЕХКОМИССИЯ</em></h2>
       </div>
 
       <div class="chamfer-box" style="overflow-x:auto; padding:12px;">
@@ -557,7 +557,7 @@
         </table>
       </div>
     </section>
-  </div>
+  </main>
 
   <!-- ПОДВАЛ -->
   <footer>
@@ -568,7 +568,7 @@
   </footer>
 
   <!-- Скрипт Leaflet для Спутника Google Earth -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="assets/content.js"></script>
 
   <script src="assets/config.js"></script>
   <script src="assets/site.js"></script>

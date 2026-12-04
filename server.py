@@ -67,10 +67,12 @@ def deliver_lead(d,ref):
     context=ssl.create_default_context()
     if port==465:
         with smtplib.SMTP_SSL(host,port,timeout=10,context=context) as smtp:
-            smtp.login(os.environ["SMTP_USER"],os.environ["SMTP_PASSWORD"]);smtp.send_message(msg)
+            smtp.login(os.environ["SMTP_USER"],os.environ["SMTP_PASSWORD"])
+            if smtp.send_message(msg):raise RuntimeError("recipient refused")
     else:
         with smtplib.SMTP(host,port,timeout=10) as smtp:
-            smtp.ehlo();smtp.starttls(context=context);smtp.ehlo();smtp.login(os.environ["SMTP_USER"],os.environ["SMTP_PASSWORD"]);smtp.send_message(msg)
+            smtp.ehlo();smtp.starttls(context=context);smtp.ehlo();smtp.login(os.environ["SMTP_USER"],os.environ["SMTP_PASSWORD"])
+            if smtp.send_message(msg):raise RuntimeError("recipient refused")
 def validate_ai(d):
     if not isinstance(d,dict): raise ValueError("body")
     q=text_field(d,"query",500,True)

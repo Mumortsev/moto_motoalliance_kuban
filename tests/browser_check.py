@@ -67,6 +67,17 @@ with sync_playwright() as p:
         page.goto(url+"cross-enduro/?demo=1")
         expect("mode-cross" in page.locator("body").get_attribute("class"))
     check("all route entries",routes)
+    def history():
+        page.goto(url+"?demo=1")
+        page.evaluate("openMotoImport()")
+        expect("/import/" in page.url)
+        page.evaluate("showFederationView()")
+        expect("/federation/" in page.url)
+        page.go_back()
+        expect(page.locator("#motoImportPage").is_visible())
+        page.go_back()
+        expect(page.locator("#workshopPage").is_visible())
+    check("browser history",history)
     def layout():
         for w in (320,390,768,1024,1440,2560):
             page.set_viewport_size({"width":w,"height":568 if w==320 else 900})

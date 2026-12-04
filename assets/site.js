@@ -1,289 +1,13 @@
 
     // БАЗА ДАННЫХ ДИВИЗИОНОВ
-    const divisionData = {
-      custom: {
-        badge: "ЦЕХ ТЯЖЁЛОГО МЕТАЛЛА И V-TWIN ИНЖЕНЕРИИ",
-        heroTitle: "ПОСТРОЙКА <em>ШТУЧНЫХ КАСТОМОВ</em> И РЕБИЛД МОТОРОВ V-TWIN",
-        heroLead: "Проектирование рам, маятников под каток 280–300 мм, аргонодуговая сварка выхлопных систем из титана и глубокий ребилд двигателей Harley-Davidson и Indian в Краснодаре.",
-        heroImg: "images/hero_custom_vtwin.jpg",
-        heroTag: "СТАПЕЛЬ 01 // ШТУЧНЫЙ КАСТОМ V-TWIN",
-        spec1: ["Крутящий момент", "до 210 Н·м"],
-        spec2: ["Сварка выхлопа", "Титан ВТ1-0"],
-        spec3: ["Ширина катка", "240–300 мм"],
-
-        servKicker: "СПЕЦИАЛИЗАЦИЯ ЦЕХА",
-        servTitle: "ЧЕТЫРЕ НАПРАВЛЕНИЯ <em>V-TWIN И КАСТОМА</em>",
-        services: [
-          {
-            num: "01 / Моторный цех V-Twin",
-            title: "Stage 1–4 и Ребилд ДВС",
-            desc: "Установка распредвалов с подъёмом 550, расточка Big Bore, балансировка коленвалов, маслонасосы Feuling.",
-            list: [["Расточка цилиндров под поршни CP", "от 24 000 ₽"], ["Замена распредвалов и гидроплиты", "от 19 000 ₽"], ["Прошивка ЭБУ под выхлоп", "от 16 000 ₽"]]
-          },
-          {
-            num: "02 / Металл и ЧПУ",
-            title: "Шасси, Маятники и Баки",
-            desc: "Консольные маятники под каток 300 мм, баки ручной формовки и скрытая проводка в руле.",
-            list: [["Маятник под каток 280–300 мм", "от 75 000 ₽"], ["Кастомный бак и крыло", "от 38 000 ₽"], ["Фрезеровка траверс ЧПУ (Д16Т)", "от 32 000 ₽"]]
-          },
-          {
-            num: "03 / Аргоновый цех",
-            title: "Выхлопные трассы Pie-Cut",
-            desc: "Ручная сварка выхлопных систем из титана ВТ1-0 и нержавейки с внутренним поддувом аргона.",
-            list: [["Сварка выхлопа 2-в-1 из Титана", "от 55 000 ₽"], ["Заслонки громкости звука", "от 28 000 ₽"], ["Тепловые экраны ручной чеканки", "от 14 000 ₽"]]
-          },
-          {
-            num: "04 / Детейлинг и ЛКП",
-            title: "Полировка Хрома & Cerakote",
-            desc: "Зеркальная полировка хрома и алюминия, оружейная керамика и полиуретан 200 мкм.",
-            list: [["Многоступенчатая полировка хрома", "от 22 000 ₽"], ["Керамика Cerakote картера", "от 30 000 ₽"], ["Бронеплёнка бака (полиуретан)", "от 18 000 ₽"]]
-          }
-        ],
-
-                aiModes: {
-          defect: {
-            title: "НАЖМИТЕ НА ЧАСТЫЙ СИМПТОМ ДЛЯ ДЕФЕКТОВКИ:",
-            chips: [
-              { text: "Цокот в ГБЦ при прогреве", code: "#ENG-V88", risk: "risk-yellow", riskTxt: "Внимание", title: "Износ гидрокомпенсаторов и рокеров", desc: "Масляное голодание постелей ГБЦ. Проверим давление в плите маслонасоса и заменим гидрокомпенсаторы на S&S Precision.", srv: "Ревизия маслоплиты и ГРМ", time: "2 дня", price: "от 22 000 ₽" },
-              { text: "Тяжёлый выжим сцепления и рывки", code: "#TRN-312", risk: "risk-green", riskTxt: "Износ дисков", title: "Усталость диафрагменной пружины корзины", desc: "Пробуксовка дисков сцепления. Установим усиленный комплект Barnett Extra Plate с фрикционами из кевлара.", srv: "Сцепление Barnett Extra Plate", time: "1 день", price: "от 18 500 ₽" },
-              { text: "Стрельба в глушитель при сбросе газа", code: "#EXH-504", risk: "risk-green", riskTxt: "Смесь", title: "Подсос воздуха во впускной манифолд", desc: "Рассыхание уплотнительных колец коллектора. Опрессуем впуск и скорректируем VE-таблицы зажигания.", srv: "Опрессовка впуска + Прошивка", time: "1–2 дня", price: "от 15 000 ₽" },
-              { text: "Вибрация на подножках свыше 3000 об/мин", code: "#MNT-109", risk: "risk-yellow", riskTxt: "Опоры ДВС", title: "Проседание сайлентблоков Iso-Mount", desc: "Усталость передней подушки двигателя. Мотор передает резонанс на раму, риск образования трещин в выпускных трубах.", srv: "Замена опор мотора + Центровка", time: "1 день", price: "от 12 000 ₽" }
-            ]
-          },
-          tuning: {
-            title: "ВЫБЕРИТЕ ПРОГРАММУ ТЮНИНГА V-TWIN:",
-            chips: [
-              { text: "Stage 2: Валы 550 + Плита Feuling", code: "#TUN-V12", risk: "risk-green", riskTxt: "Пакет Stage 2", title: "Пакет «Максимальная тяга Stage 2»", desc: "Установка распредвалов с подъёмом 550, прямоточный фильтр и калибровка топливных карт. Прирост +24 л.с. и +32 Н·м в зоне средних оборотов.", srv: "Stage 2 Распредвалы + Настройка", time: "3–4 дня", price: "от 48 000 ₽" },
-              { text: "Титановая трасса 2-в-1 Pie-Cut", code: "#TUN-EXH", risk: "risk-green", riskTxt: "Выхлоп ВТ1-0", title: "Сварка прямотока Pie-Cut с поддувом аргона", desc: "Снижение веса на 8.5 кг, равнодлинные коллекторы и глубокий бархатный басовый звук без звона на высоких оборотах.", srv: "Кастомный выхлоп из Титана", time: "5–6 дней", price: "от 55 000 ₽" },
-              { text: "Консольный маятник под каток 300 мм", code: "#TUN-W30", risk: "risk-green", riskTxt: "Широкий каток", title: "Постройка шасси под колесо 300 мм", desc: "Изготовление консольного маятника, вынос шкива primary drive, кастомное крыло со скрытой диодной оптикой.", srv: "Комплект маятника под 300 мм", time: "14 дней", price: "от 75 000 ₽" },
-              { text: "Комплект Big Bore 128 куб. дюймов", code: "#TUN-BB1", risk: "risk-green", riskTxt: "Big Bore 128ci", title: "Расточка и кованые поршни CP-Carrillo", desc: "Увеличение рабочего объема Milwaukee-Eight до 128ci (2097 см³). Расточка цилиндров, усиленные шпильки и портинг ГБЦ.", srv: "Big Bore 128ci Kit + Сборка", time: "7 дней", price: "от 120 000 ₽" }
-            ]
-          },
-          maintenance: {
-            title: "ВЫБЕРИТЕ РЕГЛАМЕНТНОЕ ОБСЛУЖИВАНИЕ V-TWIN:",
-            chips: [
-              { text: "Межсезонное ТО: Замена 3 масел + Ремень", code: "#SRV-V80", risk: "risk-green", riskTxt: "Регламент ТО", title: "Комплексное ТО Milwaukee-8 / Twin Cam", desc: "Замена 3 масел (мотор 20W50, КПП Formula+, первичная передача primary), проверка натяжения ремня тензометром и протяжка шасси.", srv: "Комплексное ТО + Протяжка", time: "1 день", price: "от 14 000 ₽" },
-              { text: "Ультразвук форсунок + Опрессовка впуска", code: "#SRV-INJ", risk: "risk-green", riskTxt: "Топливная", title: "Ревизия инжекторной системы Delphi", desc: "Ультразвуковая чистка форсунок на стенде, проверка факела распыла, замена топливных фильтров в баке и опрессовка.", srv: "Чистка форсунок + Фильтры", time: "1 день", price: "от 9 500 ₽" },
-              { text: "Ревизия гидронатяжителей и цепей ГРМ", code: "#SRV-TEN", risk: "risk-yellow", riskTxt: "Ревизия ГРМ", title: "Проверка износа башмаков ГРМ эндоскопом", desc: "При пробеге от 25–30 тыс. км требуется осмотр башмаков натяжителя цепи. Замена на гидроплиту Feuling предотвращает сход фаз.", srv: "Инспекция ГРМ + Замеры", time: "1 день", price: "от 8 000 ₽" },
-              { text: "Аппаратная замена тормозной жидкости DOT 4", code: "#SRV-BRK", risk: "risk-green", riskTxt: "Тормоза", title: "Прокачка контура Brembo и сцепления", desc: "Удаление влаги из гидравлических контуров, промывка главного цилиндра сцепления и проверка остаточной толщины колодок.", srv: "Замена тормозной жидкости", time: "2 часа", price: "от 4 500 ₽" }
-            ]
-          }
-        },
-
-        projectsTitle: "ВЫПОЛНЕННЫЕ <em>КАСТОМ-ПРОЕКТЫ</em>",
-        projects: [
-          {
-            cat: "ТЯЖЁЛЫЙ КАСТОМ • V-TWIN",
-            name: "Harley Breakout «Чёрный Титан»",
-            desc: "Консольный маятник под каток 300 мм, титановый выхлоп Pie-Cut, поршневая 128 куб. дюймов, Cerakote.",
-            photos: [
-              "images/harley_breakout_after.jpg",
-              "images/harley_breakout_before.jpg",
-              "images/harley_breakout_details.jpg"
-            ],
-            specs: [["Двигатель", "Stage 4 • 138 л.с. / 184 Н·м"], ["Выхлоп", "Титан ВТ1-0 с поддувом"], ["Колесо", "300 мм 3-составной диск"], ["Срок", "45 рабочих дней"]]
-          },
-          {
-            cat: "БОББЕР СТАРОЙ ШКОЛЫ",
-            name: "Indian Chief «Медный Боббер»",
-            desc: "Укороченный подрамник с плавающим кожаным седлом, фрезерованные траверсы Д16Т, кастомный руль.",
-            photos: [
-              "images/indian_chief_bobber.jpg",
-              "images/indian_chief_jig.jpg",
-              "images/indian_chief_details.jpg"
-            ],
-            specs: [["Траверсы", "Фрезеровка ЧПУ 5 осей"], ["Покрытие", "Гальваническое меднение"], ["Тормоза", "Радиальные 4-поршневые"], ["Срок", "32 рабочих дня"]]
-          }
-        ],
-
-        calcTitle: "КАЛЬКУЛЯТОР <em>КАСТОМА И РЕМОНТА V-TWIN</em>",
-        step1Title: "1. Выберите класс круизера",
-        subclasses: [
-          { name: "Круизер / Софтейл", mult: 1.2 },
-          { name: "Туринг / Бэггер", mult: 1.35 },
-          { name: "Боббер / Чоппер", mult: 1.1 }
-        ],
-        calcServices: [
-          { name: "Сварка выхлопа (Титан ВТ1-0 / Нерж)", price: 48000, days: 6 },
-          { name: "Расточка цилиндров и поршни Big Bore", price: 38000, days: 5 },
-          { name: "Замена распредвалов и гидроплиты ГРМ", price: 22000, days: 3 },
-          { name: "Изготовление маятника под каток 300 мм", price: 75000, days: 14 },
-          { name: "Кастомный бензобак или крыло", price: 36000, days: 8 },
-          { name: "Полная полировка хрома и керамика", price: 24000, days: 3 },
-          { name: "Оклейка бака бронеплёнкой полиуретан", price: 20000, days: 2 },
-          { name: "Регулировка клапанов и прошивка Stage", price: 16000, days: 2 }
-        ]
-      },
-
-      cross: {
-        badge: "СПОРТИВНО-ТЕХНИЧЕСКИЙ ДИВИЗИОН КРОССА И ЭНДУРО",
-        heroTitle: "ГОНОЧНЫЙ <em>РЕБИЛД ПОДВЕСОК</em> И МОТОРОВ 2Т / 4Т",
-        heroLead: "Вакуумная переборка амортизаторов WP, KYB и Showa на стенде, настройка ревальвинга под вес райдера, сборка моторов по регламенту моточасов и изготовление силовой брони АМг6.",
-        heroImg: "images/hero_cross_lab.jpg",
-        heroTag: "СТЕНД 02 // ЛАБОРАТОРИЯ ПОДВЕСОК WP / ÖHLINS",
-        spec1: ["Вакуумный стенд", "0.02 Бар без кавитации"],
-        spec2: ["Ребилд ДВС", "Поршни Vertex / ProX"],
-        spec3: ["Защита картера", "Сплав АМг6 (5 мм)"],
-
-        servKicker: "ГОНОЧНАЯ СПЕЦИАЛИЗАЦИЯ",
-        servTitle: "ЧЕТЫРЕ ЦЕХА <em>ДЛЯ МОТОКРОССА И ЭНДУРО</em>",
-        services: [
-          {
-            num: "01 / Подвесочный стенд",
-            title: "Ревальвинг WP / KYB / Showa",
-            desc: "Вакуумная заправка стоек без пузырей воздуха, подбор жесткости пружин и шим-стеков под вес и грунт.",
-            list: [["Вакуумная прокачка + сальники SKF", "от 14 500 ₽"], ["Индивидуальный ревальвинг под вес", "от 18 000 ₽"], ["Восстановление зеркала перьев вилки", "от 8 000 ₽"]]
-          },
-          {
-            num: "02 / Моторный цех 2Т / 4Т",
-            title: "Капитальный ребилд ДВС",
-            desc: "Замена шатунных сборок на прессе, подбор поршней по нутромеру, притирка титановых клапанов.",
-            list: [["Переборка ЦПГ по моточасам (2Т/4Т)", "от 16 000 ₽"], ["Перепрессовка коленвала с центровкой", "от 12 000 ₽"], ["Опрессовка двигателя на утечки", "от 4 500 ₽"]]
-          },
-          {
-            num: "03 / Цех Хард-Эндуро",
-            title: "Силовая броня АМг6",
-            desc: "Цельные защиты картера с охватом помпы и прогрессии, силовые клетки радиаторов с вентилятором SPAL.",
-            list: [["Цельносварная защита картера + прогрессия", "от 17 500 ₽"], ["Защитные клетки радиаторов (АМг6)", "от 14 000 ₽"], ["Защита резонатора 2Т и тормозных дисков", "от 11 000 ₽"]]
-          },
-          {
-            num: "04 / Предстартовый пост",
-            title: "Боевая подготовка к гонке",
-            desc: "Протяжка спиц динамометром, ревизия подшипников прогрессии и маятника, монтаж муссов Mousse.",
-            list: [["Ревизия подшипников прогрессии и маятника", "от 8 500 ₽"], ["Монтаж муссов (Mousse) в 2 колеса", "от 6 000 ₽"], ["Дефектовка по регламенту МФР", "от 5 000 ₽"]]
-          }
-        ],
-
-                aiModes: {
-          defect: {
-            title: "НАЖМИТЕ НА ЧАСТЫЙ СИМПТОМ СПОРТ-ТЕХНИКИ:",
-            chips: [
-              { text: "Пробивает подвеску на приземлениях", code: "#SUS-901", risk: "risk-yellow", riskTxt: "Настройка", title: "Несоответствие жёсткости пружин весу райдера", desc: "Масло потеряло вязкость из-за перегрева и кавитации. Требуется прокачка на вакуумном стенде и замена пружин под фактический вес в экипировке.", srv: "Вакуумная переборка + Ревальвинг", time: "1–2 дня", price: "от 18 000 ₽" },
-              { text: "Мотор 450сс тяжело заводится на горячую", code: "#ENG-450", risk: "risk-yellow", riskTxt: "Зажаты клапана", title: "Уход тепловых зазоров титановых клапанов", desc: "Зажатый зазор грозит обрывом тарелки клапана на высоких оборотах. Необходима срочная регулировка калибровочными шайбами.", srv: "Регулировка тепловых зазоров ГРМ", time: "1 день", price: "от 9 500 ₽" },
-              { text: "Люфт заднего колеса и скрип в прогрессии", code: "#CHS-203", risk: "risk-red", riskTxt: "Опасно", title: "Разрушение игольчатых подшипников линков", desc: "Попадание глины уничтожило пальцы прогрессии. Люфт разбивает нижнее ухо крепления моноамортизатора WP.", srv: "Замена подшипников прогрессии", time: "1 день", price: "от 8 500 ₽" },
-              { text: "Зависает мощностной клапан 2Т (нет верхов)", code: "#2T-POW", risk: "risk-yellow", riskTxt: "Нагар 2Т", title: "Закоксовывание шторок клапана TPI/TBI", desc: "Смолистые отложения двухтактного масла блокируют ход шторок. Разборка узла, ультразвуковая ванна и калибровка пружин.", srv: "Ревизия мощностного клапана", time: "1 день", price: "от 7 500 ₽" }
-            ]
-          },
-          tuning: {
-            title: "ВЫБЕРИТЕ ПРОГРАММУ ГОНОЧНОГО ТЮНИНГА:",
-            chips: [
-              { text: "Гоночный спек «Орлёнок MXGP Ready»", code: "#TUN-MX2", risk: "risk-green", riskTxt: "Гоночный спек", title: "Ревальвинг вилки и амортизатора под 32-метровые столы", desc: "Увеличение энергоёмкости отбоя без подброса заднего колеса. Вакуумная прокачка и подбор шим-стеков под жесткий грунт.", srv: "Полный ревальвинг + Вакуум", time: "2 дня", price: "от 26 500 ₽" },
-              { text: "Силовая броня АМг6 + Вентилятор SPAL", code: "#TUN-ARM", risk: "risk-green", riskTxt: "Хард-Эндуро", title: "Защитный комплекс для горного скальника", desc: "Цельносварная защита картера 5 мм с охватом прогрессии и помпы, силовые клетки радиаторов и датчик включения вентилятора.", srv: "Комплексная броня АМг6 + SPAL", time: "3 дня", price: "от 31 500 ₽" },
-              { text: "Кованый поршень Vertex GP + Портинг ГБЦ", code: "#TUN-ENG", risk: "risk-green", riskTxt: "Мощность", title: "Подготовка боевого мотора 450сс / 250сс", desc: "Облегченный кованый поршень высокой компрессии, притирка титановых клапанов и полировка каналов ГБЦ. Прирост тяги с низов.", srv: "Поршневая GP + Портинг ГБЦ", time: "4 дня", price: "от 38 000 ₽" },
-              { text: "Комплект Tubliss / Муссы X-Grip Soft", code: "#TUN-WHL", risk: "risk-green", riskTxt: "Зацеп", title: "Бескамерная система сверхнизкого давления 0.3 Bar", desc: "Установка муссов экстремальной мягкости или системы Tubliss для максимального пятна контакта на мокрых бревнах и камнях.", srv: "Монтаж Tubliss / Муссов в 2 колеса", time: "1 день", price: "от 6 000 ₽" }
-            ]
-          },
-          maintenance: {
-            title: "ВЫБЕРИТЕ РЕГЛАМЕНТНОЕ ТО СПОРТ-ТЕХНИКИ:",
-            chips: [
-              { text: "Регламент 40 м/ч: Поршень ЦПГ + Клапана", code: "#SRV-MX4", risk: "risk-yellow", riskTxt: "Регламент 40 м/ч", title: "Регламентная замена поршня спортивного ДВС", desc: "После 40 м/ч на 450сс зазор кольца превышает допуск. Установка кованого поршня размерной группы B, регулировка зазоров клапанов и замена цепи ГРМ.", srv: "Замена ЦПГ + Сальники вилки", time: "2 дня", price: "от 22 500 ₽" },
-              { text: "Вакуумная заправка амортизатора и вилки", code: "#SRV-SUS", risk: "risk-green", riskTxt: "Подвеска", title: "Межсезонная замена масла Motorex 4W / 2.5W", desc: "Полная разборка картриджей, промывка шим-стеков, вакуумная прокачка под давлением 10 бар азота и новые сальники/пыльники SKF.", srv: "ТО подвески с сальниками SKF", time: "1–2 дня", price: "от 16 000 ₽" },
-              { text: "Протяжка спиц динамометром и балансировка", code: "#SRV-SPK", risk: "risk-green", riskTxt: "Колеса", title: "Инспекция натяжения спиц 5.0 Н·м", desc: "Устранение радиального и осевого биения ободов Excel/DID, замена разбитых подшипников ступиц и сальников.", srv: "Протяжка колес + Подшипники", time: "3 часа", price: "от 5 500 ₽" },
-              { text: "Опрессовка картера 2Т/4Т на утечки воздуха", code: "#SRV-PRS", risk: "risk-green", riskTxt: "Герметичность", title: "Проверка мотора на паразитный подсос воздуха", desc: "Подсос через сальники коленвала на 2Т ведет к мгновенному обеднению смеси и прихвату поршня. Проверка манометром до 0.5 бар.", srv: "Опрессовка двигателя на утечки", time: "2 часа", price: "от 4 000 ₽" }
-            ]
-          }
-        },
-
-        projectsTitle: "БОЕВЫЕ <em>ПРОЕКТЫ КРОССА И ЭНДУРО</em>",
-        projects: [
-          {
-            cat: "ЧЕМПИОНАТ РОССИИ • КЛАСС 450",
-            name: "KTM 450 SX-F «Спек Орлёнок»",
-            desc: "Подготовка мотора к этапу в «Орлёнке»: титановые клапана, портинг ГБЦ, ревальвинг вилки WP XACT под 82 кг.",
-            photos: [
-              "images/ktm_mxgp_after.jpg",
-              "images/ktm_mxgp_before.jpg",
-              "images/ktm_mxgp_details.jpg"
-            ],
-            specs: [["Подвеска", "Вакуумная прокачка + пружины 4.8 N/mm"], ["Поршень", "Vertex GP-Racer (ковка)"], ["Сцепление", "Усиленная корзина Hinson Billetproof"], ["Срок", "5 рабочих дней"]]
-          },
-          {
-            cat: "ХАРД-ЭНДУРО • СКАЛЬНИК",
-            name: "Husqvarna TE300i «Горный Броневик»",
-            desc: "Постройка под скалы Геленджика: сплошная броня картера и резонатора АМг6, вентилятор SPAL, защита тормозов.",
-            photos: [
-              "images/husqvarna_enduro.jpg",
-              "images/husqvarna_jig.jpg",
-              "images/husqvarna_details.jpg"
-            ],
-            specs: [["Силовая броня", "Цельносварная 5 мм АМг6"], ["Охлаждение", "Радиаторы увеличенного объема + силикон"], ["Колёса", "Муссы X-Grip Soft + резина супер-софт"], ["Срок", "6 рабочих дней"]]
-          }
-        ],
-
-        calcTitle: "КАЛЬКУЛЯТОР <em>КРОССОВОЙ И ЭНДУРО ПОДГОТОВКИ</em>",
-        step1Title: "1. Выберите класс спорт-техники",
-        subclasses: [
-          { name: "Кросс 250 / 450 см³", mult: 1.0 },
-          { name: "Хард-Эндуро 2Т / 4Т", mult: 1.05 },
-          { name: "Тяжёлый Тур-Эндуро", mult: 1.2 }
-        ],
-        calcServices: [
-          { name: "Вакуумная переборка и настройка вилки WP/KYB", price: 14500, days: 2 },
-          { name: "Ревальвинг заднего амортизатора под вес", price: 16000, days: 2 },
-          { name: "Капитальный ребилд поршневой ЦПГ (2Т/4Т)", price: 18000, days: 3 },
-          { name: "Регулировка клапанов ГРМ и дефектовка", price: 9500, days: 1 },
-          { name: "Сварка цельной брони картера АМг6 (5 мм)", price: 17500, days: 3 },
-          { name: "Установка защитных клеток радиаторов", price: 14000, days: 2 },
-          { name: "Ревизия подшипников прогрессии и маятника", price: 8500, days: 1 },
-          { name: "Монтаж муссов (Mousse) / Tubliss в 2 колеса", price: 6000, days: 1 }
-        ]
-      }
-    };
-
-    // БАЗА ДАННЫХ ДЛЯ СПУТНИКА GOOGLE EARTH (РЕАЛЬНЫЕ КООРДИНАТЫ ТРАСС КУБАНИ)
-    const earthTracksData = [
-      {
-        name: "СТК ВДЦ «Орлёнок» (Туапсинский район)",
-        desc: "Трасса Чемпионата Мира MXGP на берегу Черного моря. Плотный морской глинозём, каскадные спуски и разрывные столы до 32 м.",
-        len: "1 850 м",
-        alt: "40 метров",
-        soil: "Морская глина",
-        hud: "ОРБИТА: ТРАССА ВДЦ «ОРЛЁНОК» (MXGP)",
-        lat: 44.2565,
-        lng: 38.8375,
-        zoom: 16,
-        earthUrl: "https://earth.google.com/web/@44.2565,38.8375,120a,1200d,35y,0h,45t,0r"
-      },
-      {
-        name: "СТК «Белая Стрела» (г. Краснодар)",
-        desc: "Жёсткий суглинок, быстрые волны «вупс», серийные ритм-секции и крутые разворотные упоры для тренировки прыжков.",
-        len: "1 600 м",
-        alt: "12 метров",
-        soil: "Суглинок / Бетон",
-        hud: "ОРБИТА: КРАСНОДАР // БЕЛАЯ СТРЕЛА",
-        lat: 44.9961,
-        lng: 39.0628,
-        zoom: 16,
-        earthUrl: "https://earth.google.com/web/@44.9961,39.0628,80a,900d,35y,0h,45t,0r"
-      },
-      {
-        name: "Песчаный трек «Чембурка» (г. Анапа)",
-        desc: "Глубокий морской песок. Высокая тепловая нагрузка на ЦПГ и сцепление, отработка техники глубоких колей.",
-        len: "1 450 м",
-        alt: "15 метров",
-        soil: "Морской песок",
-        hud: "ОРБИТА: АНАПА // ЧЕМБУРКА (ПЕСОК)",
-        lat: 44.9312,
-        lng: 37.3512,
-        zoom: 16,
-        earthUrl: "https://earth.google.com/web/@44.9312,37.3512,60a,850d,35y,0h,45t,0r"
-      },
-      {
-        name: "Маркотхский хребет (г. Геленджик)",
-        desc: "Острый горный скальник, крутые сыпучие полки и русла каменистых ручьев. Требует сплошной брони картера АМг6.",
-        len: "4 200 м",
-        alt: "420 метров",
-        soil: "Острый скальник",
-        hud: "ОРБИТА: ХРЕБЕТ МАРКОТХ // ЭНДУРО",
-        lat: 44.6050,
-        lng: 37.9950,
-        zoom: 15,
-        earthUrl: "https://earth.google.com/web/@44.6050,37.9950,450a,2500d,35y,0h,60t,0r"
-      }
-    ];
-
+    const {divisions:divisionData,tracks:earthTracksData} = window.MOTO_DATA;
     const config = window.MOTO_CONFIG || {};
     const initialRoute = document.documentElement.dataset.route || 'custom';
+    const siteBase = new URL('.',document.baseURI);
+    let baseTag = document.querySelector('base');
+    if(!baseTag){baseTag=document.createElement('base');document.head.prepend(baseTag)}
+    baseTag.href=siteBase.href;
+    const staticHosting = config.staticDemo===true || location.hostname.endsWith('.github.io') || new URLSearchParams(location.search).has('demo');
     let currentDiv = 'custom';
     let divisionInitialized = false;
     const divisionState = new Map();
@@ -308,19 +32,41 @@
       if(open){document.body.classList.add('drawer-open');d.querySelector('button').focus()}
       else{document.body.classList.remove('drawer-open');if(d.contains(document.activeElement))previousFocus?.focus()}
     }
-    function routeHash(hash){if(location.hash!==hash)history.pushState(null,'',location.pathname+location.search+hash)}
+    function routeHash(hash){
+      let route='';
+      if(hash==='#importSec'||hash==='#importRequest')route='import/';
+      else if(hash==='#federation')route='federation/';
+      else if(currentDiv==='cross')route='cross-enduro/';
+      const url=new URL(route,siteBase);url.search=location.search;
+      if(!['#importSec','#federation','#workshop'].includes(hash))url.hash=hash;
+      if(url.href!==location.href)history.pushState(null,'',url.href);
+    }
+    function navigateDivision(div){switchDivision(div);routeHash('#workshop')}
+    function routeFromPath(){const p=location.pathname.slice(siteBase.pathname.length).replace(/index\.html$/,'').replace(/\/$/,'');return p==='import'?'import':p==='federation'?'federation':p==='cross-enduro'?'cross':'custom'}
+    let mapLibraryPromise;
+    function ensureMapLibrary(){
+      if(window.L)return Promise.resolve();
+      if(mapLibraryPromise)return mapLibraryPromise;
+      mapLibraryPromise=new Promise(resolve=>{
+        const link=document.createElement('link');link.rel='stylesheet';link.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.append(link);
+        const script=document.createElement('script');script.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+        let timer=setTimeout(()=>{mapLibraryPromise=null;resolve()},5000);
+        script.onload=()=>{clearTimeout(timer);resolve()};script.onerror=()=>{clearTimeout(timer);mapLibraryPromise=null;resolve()};document.head.append(script);
+      });return mapLibraryPromise;
+    }
     function setView(view){
       activeView=view;document.getElementById('workshopPage').classList.toggle('hidden',view!=='workshop');
       document.getElementById('federationPage').classList.toggle('active',view==='federation');
       document.getElementById('motoImportPage').hidden=view!=='import';
       document.getElementById('modeToggleBar').style.display=view==='workshop'?'grid':'none';
+      document.title=view==='import'?'Мотоциклы под заказ — Мото-Альянс Кубань':view==='federation'?'Мотоспорт Кубани — Мото-Альянс Кубань':currentDiv==='cross'?'Кросс и эндуро — Мото-Альянс Кубань':'Мото-Альянс Кубань — мотомастерская';
       const root=document.getElementById(view==='workshop'?'workshopPage':view==='import'?'motoImportPage':'federationPage');
       root.querySelectorAll('.reveal-up').forEach(e=>e.classList.add('revealed'));
-      if(view==='federation')initEarthMapIfNeeded();
+      if(view==='federation')ensureMapLibrary().then(()=>{if(activeView==='federation')initEarthMapIfNeeded()});
     }
-    function showWorkshopView(fromHistory=false){setView('workshop');if(!fromHistory)routeHash('#workshop');window.scrollTo({top:0,behavior:scrollMode()})}
-    function showFederationView(fromHistory=false){setView('federation');if(!fromHistory)routeHash('#federation');window.scrollTo({top:0,behavior:scrollMode()})}
-    function goWorkshopSection(id){toggleMenu(false);setView('workshop');routeHash('#'+id);requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView({behavior:scrollMode()}))}
+    function showWorkshopView(fromHistory=false){toggleMenu(false);setView('workshop');if(!fromHistory)routeHash('#workshop');window.scrollTo({top:0,behavior:scrollMode()})}
+    function showFederationView(fromHistory=false){toggleMenu(false);setView('federation');if(!fromHistory)routeHash('#federation');window.scrollTo({top:0,behavior:scrollMode()})}
+    function goWorkshopSection(id){if(config.aiMode==='off'&&id==='aiSec')id='servicesSec';toggleMenu(false);setView('workshop');routeHash('#'+id);requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView({behavior:scrollMode()}))}
     document.addEventListener('keydown',e=>{
       const d=document.getElementById('mobileDrawer');if(!d.classList.contains('open'))return;
       if(e.key==='Escape'){e.preventDefault();toggleMenu(false);return}
@@ -518,7 +264,8 @@
             document.getElementById('aiCustomInput').value = ch.text;
             runScriptedAnalysis(ch.text, ch);
           } else {
-            setAiResult(ch.code, ch.risk, ch.riskTxt, ch.title, ch.desc, ch.srv, ch.time, ch.price);
+            document.getElementById('aiCustomInput').value = ch.text;
+            runAiAnalysis();
           }
         };
         c.appendChild(btn);
@@ -577,13 +324,15 @@
         renderAiChips(modeData.chips);
         // 3. Выбираем первый пункт и отображаем карточку
         const first = modeData.chips[0];
-        if (first) {
+        if (first && isStaticDemo) {
           setAiResult(first.code, first.risk, first.riskTxt, first.title, first.desc, first.srv, first.time, first.price);
+        } else {
+          setAiResult('#READY','risk-yellow','Предварительная консультация','Выберите симптом или опишите задачу','Ответ не заменяет осмотр и измерения специалистом.','Индивидуальный расчёт','Уточняется','Уточняется',true);
         }
       }
     }
 
-    const isStaticDemo = config.aiMode!=='online' || location.hostname.endsWith('.github.io') || new URLSearchParams(location.search).has('demo');
+    const isStaticDemo = config.aiMode!=='online' || staticHosting;
     let demoTimers = [];
     let demoRun = 0;
 
@@ -890,7 +639,7 @@
       services.forEach((srv,idx)=>{
         const item=document.createElement('button');item.type='button';
         item.className='service-check-row'+(selected.has(srv.name)?' checked':'');
-        item.dataset.price=srv.price;item.dataset.days=srv.days;item.dataset.name=srv.name;item.dataset.serviceId=currentDiv+'-'+idx;
+        item.dataset.price=srv.price;item.dataset.days=srv.days;item.dataset.name=srv.name;item.dataset.serviceId=srv.id;
         item.setAttribute('aria-pressed',String(selected.has(srv.name)));
         item.innerHTML=`<span>${srv.name}</span><span style="font-family:var(--font-cond);color:var(--gold);font-weight:700;">${srv.price.toLocaleString('ru-RU')} ₽</span>`;
         item.onclick=()=>{item.classList.toggle('checked');item.setAttribute('aria-pressed',String(item.classList.contains('checked')));recalc()};
@@ -1021,10 +770,14 @@
     }
     function syncMotoImportRoute(){
       const hash=location.hash;
-      if(hash==='#importSec'||hash==='#importRequest'||(!hash&&initialRoute==='import')){openMotoImport(true);return}
-      if(hash==='#federation'||(!hash&&initialRoute==='federation')){showFederationView(true);return}
+      const route=routeFromPath();
+      if(hash==='#importSec'||hash==='#importRequest'||(!hash&&route==='import')){openMotoImport(true);return}
+      if(hash==='#federation'||(!hash&&route==='federation')){showFederationView(true);return}
+      if(route==='cross'&&currentDiv!=='cross')switchDivision('cross');
+      if(route==='custom'&&currentDiv!=='custom')switchDivision('custom');
       setView('workshop');
       const id=hash.slice(1);
+      if(config.aiMode==='off'&&id==='aiSec'){goWorkshopSection('servicesSec');return}
       if(['servicesSec','aiSec','projectsSec','calcSec'].includes(id))requestAnimationFrame(()=>document.getElementById(id).scrollIntoView());
       else if(hash==='#workshop')window.scrollTo(0,0);
     }
@@ -1080,7 +833,7 @@
     const demoNotice=document.getElementById('demoNotice');
     if(config.contentApproved===true)demoNotice.hidden=true;
     async function readCapabilities(){
-      if(isStaticDemo)return;
+      if(staticHosting)return;
       try{const response=await fetch(new URL('api/status',document.baseURI),{cache:'no-store',signal:AbortSignal.timeout(5000)});if(!response.ok)return;const data=await response.json();leadEnabled=data.leads_enabled===true;aiOnline=data.ai_enabled===true&&config.aiMode==='online';}
       catch(e){}
     }
