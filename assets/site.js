@@ -23,28 +23,128 @@
     let earthMap = null;
     let activeTrackMarker = null;
     let activeTrackIndex = 0;
+    const navDefinitions={
+      custom:{title:'Тяжёлый кастом',top:'workshopTop',items:[['workshopTop','Главная раздела'],['servicesSec','Услуги мастерской'],['aiSec','ИИ-инженер'],['projectsSec','Проекты до/после'],['calcSec','Калькулятор стоимости']],action:['calcSec','Записаться на ремонт']},
+      cross:{title:'Кросс и эндуро',top:'workshopTop',items:[['workshopTop','Главная раздела'],['servicesSec','Услуги мастерской'],['aiSec','ИИ-инженер'],['projectsSec','Выполненные проекты'],['calcSec','Калькулятор стоимости']],action:['calcSec','Записаться на обслуживание']},
+      import:{title:'Аукционы',top:'importSec',items:[['importSec','Главная раздела'],['importCountries','География поставок'],['importTypes','Категории мотоциклов'],['importSteps','Этапы работы'],['importRebuild','Восстановление и кастомизация'],['importRequest','Заявка на подбор'],['importFaq','Частые вопросы']],action:['importRequest','Подобрать мотоцикл']},
+      federation:{title:'Федерация',top:'federationAbout',items:[['federationAbout','О Федерации / начало'],['federationAtlas','Спутниковый атлас трасс'],['trackTelemetryCard','Информация о трассах'],['federationRules','Классы и техкомиссия']],action:['federationAtlas','Открыть атлас трасс']}
+    };
+    const navPaths={custom:'',cross:'cross-enduro/',import:'import/',federation:'federation/'};
+    const scrollPositions=new Map();
+    let navFrame=0, navigationPending=false, navGeneration=0, lastRouteHref='', activeMenuId='';
+    if('scrollRestoration' in history)history.scrollRestoration='manual';
+    function currentTheme(){return activeView==='workshop'?currentDiv:activeView}
+    function currentNavigation(){return navDefinitions[currentTheme()]}
+    function availableNavItems(theme=currentTheme()){return navDefinitions[theme].items.filter(([id])=>id!=='aiSec'||config.aiMode!=='off')}
+    function navUrl(theme,id){
+      const url=new URL(navPaths[theme],siteBase);url.search=location.search;
+      if(id&&id!==navDefinitions[theme].top)url.hash=id;
+      return url;
+    }
+    function rememberPosition(){
+      if(navigationPending)return;
+      scrollPositions.set(currentTheme(),window.scrollY);
+      if(location.href===lastRouteHref)history.replaceState({...history.state,motoScroll:window.scrollY},'',location.href);
+    }
+    function pushNavigation(url){
+      if(url.href!==location.href)history.pushState({},'',url.href);
+      lastRouteHref=location.href;
+    }
+    function renderContextMenu(){
+      const nav=currentNavigation(), theme=currentTheme();
+      document.getElementById('drawerTitle').textContent=nav.title.toUpperCase();
+      const links=document.getElementById('drawerLinks');links.replaceChildren();
+      availableNavItems().forEach(([id,label],i)=>{
+        const link=document.createElement('a');link.href=navUrl(theme,id).href;link.dataset.target=id;
+        const text=document.createElement('span');text.textContent=String(i+1).padStart(2,'0')+'. '+label;
+        const arrow=document.createElement('span');arrow.textContent='❯';arrow.setAttribute('aria-hidden','true');
+        link.append(text,arrow);
+        link.addEventListener('click',event=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();goCurrentSection(id)});
+        links.append(link);
+      });
+      document.getElementById('drawerAction').textContent=nav.action[1];
+      activeMenuId='';updateScrollUI();
+    }
+    function activateDrawerAction(){goCurrentSection(currentNavigation().action[0])}
+    function headerOffset(){const header=document.querySelector('header');return getComputedStyle(header).position==='sticky'?header.getBoundingClientRect().height+12:12}
+    function updateScrollUI(){
+      const y=window.scrollY, max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
+      const header=document.querySelector('header');
+      if(!navigationPending){if(y>240)header.classList.add('nav-compact');else if(y<90)header.classList.remove('nav-compact')}
+      document.documentElement.style.setProperty('--nav-offset',headerOffset()+'px');
+      document.getElementById('readingProgress').style.width=(max>0?Math.min(100,y/max*100):0)+'%';
+      const items=availableNavItems();let current=items[0][0];
+      const threshold=headerOffset()+Math.min(100,window.innerHeight*.15);
+      for(const [id] of items){const el=document.getElementById(id);if(el?.getClientRects().length&&el.getBoundingClientRect().top<=threshold)current=id}
+      if(current!==activeMenuId){activeMenuId=current;document.querySelectorAll('#drawerLinks a').forEach(link=>{const on=link.dataset.target===current;link.classList.toggle('current',on);if(on)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')})}
+      const top=document.getElementById('backToTop');
+      const focused=document.activeElement;
+      const editing=focused?.matches('input,textarea,select')&&!['range','checkbox','radio'].includes(focused.type);
+      const candidate={left:window.innerWidth-72,right:window.innerWidth,bottom:window.innerHeight-12,top:window.innerHeight-80};
+      const collision=[...document.querySelectorAll('#earthMap,#importRequest,#calcSec input,#calcSec button,#calcSec .service-check-row,#calcSec .subclass-item')].some(el=>{if(!el.getClientRects().length)return false;const r=el.getBoundingClientRect();return r.left<candidate.right&&r.right>candidate.left&&r.top<candidate.bottom&&r.bottom>candidate.top});
+      top.hidden=y<Math.min(600,window.innerHeight*.8)||editing||collision||document.body.classList.contains('drawer-open');
+    }
+    function scheduleScrollUI(){
+      if(navFrame)return;
+      navFrame=requestAnimationFrame(()=>{navFrame=0;updateScrollUI();rememberPosition()});
+    }
+    function finishNavigation(id,position,focus=false){
+      const generation=++navGeneration;navigationPending=true;
+      requestAnimationFrame(()=>{
+        if(generation!==navGeneration)return;
+        const header=document.querySelector('header');
+        const target=document.getElementById(id);
+        const atTop=id===currentNavigation().top;
+        const willScroll=Number.isFinite(position)?position>240:!atTop;
+        header.classList.toggle('nav-compact',willScroll);
+        document.documentElement.style.setProperty('--nav-offset',headerOffset()+'px');
+        let y=Number.isFinite(position)?position:atTop?0:target?window.scrollY+target.getBoundingClientRect().top-headerOffset():0;
+        window.scrollTo({top:Math.max(0,y),behavior:'instant'});
+        if(focus&&target){target.tabIndex=-1;target.focus({preventScroll:true})}
+        navigationPending=false;updateScrollUI();rememberPosition();
+      });
+    }
+    function goCurrentSection(id){
+      if(!availableNavItems().some(([key])=>key===id))return;
+      rememberPosition();toggleMenu(false);
+      pushNavigation(navUrl(currentTheme(),id));
+      finishNavigation(id,undefined,true);
+    }
+    function navigateTheme(theme,{restore=true}={}){
+      if(!navDefinitions[theme])return;
+      const same=theme===currentTheme();
+      rememberPosition();toggleMenu(false);
+      if(theme==='custom'||theme==='cross'){if(theme!==currentDiv||!divisionInitialized)switchDivision(theme);setView('workshop')}
+      else setView(theme);
+      pushNavigation(navUrl(theme));
+      finishNavigation(navDefinitions[theme].top,restore&&!same?scrollPositions.get(theme):0);
+    }
+    window.addEventListener('scroll',scheduleScrollUI,{passive:true});
+    window.addEventListener('resize',scheduleScrollUI);
+    document.addEventListener('focusin',scheduleScrollUI);
+    document.addEventListener('focusout',scheduleScrollUI);
+    document.getElementById('backToTop').addEventListener('click',()=>{
+      rememberPosition();pushNavigation(navUrl(currentTheme()));
+      const generation=++navGeneration;navigationPending=true;
+      window.scrollTo({top:0,behavior:scrollMode()});
+      const settle=()=>{if(generation!==navGeneration)return;if(window.scrollY>2){requestAnimationFrame(settle);return}navigationPending=false;document.querySelector('header').classList.remove('nav-compact');updateScrollUI();rememberPosition()};
+      requestAnimationFrame(settle);
+      setTimeout(()=>{if(generation===navGeneration&&navigationPending){navigationPending=false;updateScrollUI();rememberPosition()}},1200);
+    });
 
     // Управление меню-бургером
     function toggleMenu(open) {
       const d=document.getElementById('mobileDrawer'), trigger=document.querySelector('.burger-btn');
-      if(open&&!d.classList.contains('open'))previousFocus=document.activeElement;
+      if(open&&!d.classList.contains('open')){previousFocus=document.activeElement;renderContextMenu()}
       d.classList.toggle('open',open);document.getElementById('drawerBackdrop').classList.toggle('open',open);
       d.inert=!open;d.setAttribute('aria-hidden',String(!open));trigger.setAttribute('aria-expanded',String(open));
-      const background=[document.querySelector('header'),document.getElementById('workshopPage'),document.getElementById('motoImportPage'),document.getElementById('federationPage'),document.querySelector('footer')].filter(Boolean);
+      const background=[document.querySelector('header'),document.getElementById('workshopPage'),document.getElementById('motoImportPage'),document.getElementById('federationPage'),document.querySelector('footer'),document.getElementById('backToTop')].filter(Boolean);
       background.forEach(el=>{el.inert=open});
       if(open){document.body.classList.add('drawer-open');d.querySelector('button').focus()}
       else{document.body.classList.remove('drawer-open');if(previousFocus&&document.activeElement===document.body)previousFocus.focus();else if(d.contains(document.activeElement))previousFocus?.focus()}
+      scheduleScrollUI();
     }
-    function routeHash(hash){
-      let route='';
-      if(hash==='#importSec'||hash==='#importRequest')route='import/';
-      else if(hash==='#federation')route='federation/';
-      else if(currentDiv==='cross')route='cross-enduro/';
-      const url=new URL(route,siteBase);url.search=location.search;
-      if(!['#importSec','#federation','#workshop'].includes(hash))url.hash=hash;
-      if(url.href!==location.href)history.pushState(null,'',url.href);
-    }
-    function navigateDivision(div){toggleMenu(false);if(div!==currentDiv||!divisionInitialized)switchDivision(div);setView('workshop');routeHash('#workshop');window.scrollTo({top:0,behavior:scrollMode()})}
+    function navigateDivision(div){navigateTheme(div)}
     function routeFromPath(){const p=location.pathname.slice(siteBase.pathname.length).replace(/index\.html$/,'').replace(/\/$/,'');return p==='import'?'import':p==='federation'?'federation':p==='cross-enduro'?'cross':'custom'}
     let mapLibraryPromise;
     function ensureMapLibrary(){
@@ -81,11 +181,16 @@
       document.title=view==='import'?'Мотоциклы под заказ — Мото-Альянс Кубань':view==='federation'?'Мотоспорт Кубани — Мото-Альянс Кубань':currentDiv==='cross'?'Кросс и эндуро — Мото-Альянс Кубань':'Мото-Альянс Кубань — мотомастерская';
       const root=document.getElementById(view==='workshop'?'workshopPage':view==='import'?'motoImportPage':'federationPage');
       root.querySelectorAll('.reveal-up').forEach(e=>e.classList.add('revealed'));
+      renderContextMenu();
       if(view==='federation')ensureMapLibrary().then(()=>{if(activeView==='federation')initEarthMapIfNeeded()});
     }
-    function showWorkshopView(fromHistory=false){toggleMenu(false);if(!fromHistory&&currentDiv!=='custom')switchDivision('custom');setView('workshop');if(!fromHistory)routeHash('#workshop');window.scrollTo({top:0,behavior:scrollMode()})}
-    function showFederationView(fromHistory=false){toggleMenu(false);setView('federation');if(!fromHistory)routeHash('#federation');window.scrollTo({top:0,behavior:scrollMode()})}
-    function goWorkshopSection(id){if(config.aiMode==='off'&&id==='aiSec')id='servicesSec';toggleMenu(false);setView('workshop');routeHash('#'+id);requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView({behavior:scrollMode()}))}
+    function showWorkshopView(){navigateTheme('custom',{restore:false})}
+    function showFederationView(){navigateTheme('federation')}
+    function goWorkshopSection(id){
+      if(config.aiMode==='off'&&id==='aiSec')id='servicesSec';
+      if(activeView!=='workshop'){rememberPosition();toggleMenu(false);setView('workshop')}
+      goCurrentSection(id);
+    }
     document.addEventListener('keydown',e=>{
       const d=document.getElementById('mobileDrawer');if(!d.classList.contains('open'))return;
       if(e.key==='Escape'){e.preventDefault();toggleMenu(false);return}
@@ -171,7 +276,7 @@
     function switchDivision(div) {
       if (!divisionData[div]) return;
       if (divisionInitialized) {
-        divisionState.set(currentDiv, {subclass:selectedSubclassName, selected:[...document.querySelectorAll('.service-check-row.checked')].map(e=>e.dataset.serviceId)});
+        divisionState.set(currentDiv, {subclass:selectedSubclassName, selected:[...document.querySelectorAll('.service-check-row.checked')].map(e=>e.dataset.serviceId),model:document.getElementById('clientBikeModel').value,phone:document.getElementById('clientPhone').value,consent:document.getElementById('calcConsent').checked});
       }
       currentDiv = div;
       divisionInitialized = true;
@@ -228,6 +333,11 @@
       document.getElementById('calcStep1Title').innerText = data.step1Title;
       renderSubclasses(data.subclasses);
       renderCalcServices(data.calcServices);
+      const draft=divisionState.get(div);
+      document.getElementById('clientBikeModel').value=draft?.model||'';
+      document.getElementById('clientPhone').value=draft?.phone||'';
+      document.getElementById('calcConsent').checked=draft?.consent||false;
+      document.getElementById('calcFeedback').textContent='';
       recalc();
       if(activeView==='workshop')updateTheme(div);
     }
@@ -498,7 +608,7 @@
       }else{
         status.textContent='Для этой рекомендации нужен индивидуальный расчёт. Выберите работы вручную.';
       }
-      document.getElementById('calcSec').scrollIntoView({behavior:scrollMode()});
+      goCurrentSection('calcSec');
     }
 
     // Отрисовка проектов: для флагманского кейса (idx === 0) внедрен интерактивный слайдер «До / После»
@@ -555,7 +665,7 @@
             <table class="spec-table">
               ${p.specs.map(s => `<tr><td>${s[0]}</td><td>${s[1]}</td></tr>`).join('')}
             </table>
-            <button class="action-btn btn-primary" style="width:100%; font-size:12px; padding:10px;" onclick="document.getElementById('calcSec').scrollIntoView({behavior:'smooth'})">
+            <button class="action-btn btn-primary" style="width:100%; font-size:12px; padding:10px;" onclick="goCurrentSection('calcSec')">
               Рассчитать похожий проект ❯
             </button>
           </div>
@@ -777,24 +887,23 @@
 
 
     // MOTO IMPORT: независимая навигация, сравнение и формирование заявки.
-    function openMotoImport(fromHistory=false){
-      toggleMenu(false);setView('import');if(!fromHistory)routeHash('#importSec');
-      requestAnimationFrame(()=>{if(location.hash==='#importRequest')document.getElementById('importRequest').scrollIntoView();else window.scrollTo({top:0,behavior:'instant'})});
+    function openMotoImport(){navigateTheme('import')}
+    function syncMotoImportRoute(event){
+      if(event&&location.href===lastRouteHref)return;
+      const hash=location.hash.slice(1);
+      let theme=routeFromPath();
+      if(hash==='importSec'||hash.startsWith('import'))theme='import';
+      else if(hash==='federation'||hash==='federationAbout'||hash==='federationAtlas'||hash==='federationRules'||hash==='trackTelemetryCard')theme='federation';
+      else if(['workshop','workshopTop','servicesSec','aiSec','projectsSec','calcSec'].includes(hash)&&!['custom','cross'].includes(theme))theme='custom';
+      if(event&&!navigationPending)scrollPositions.set(currentTheme(),window.scrollY);
+      toggleMenu(false);
+      if(theme==='custom'||theme==='cross'){if(theme!==currentDiv)switchDivision(theme);setView('workshop')}else setView(theme);
+      const id=availableNavItems().some(([key])=>key===hash)?hash:hash==='aiSec'&&config.aiMode==='off'?'servicesSec':navDefinitions[theme].top;
+      lastRouteHref=location.href;
+      finishNavigation(id,event&&Number.isFinite(history.state?.motoScroll)?history.state.motoScroll:undefined);
     }
-    function syncMotoImportRoute(){
-      const hash=location.hash;
-      const route=routeFromPath();
-      if(hash==='#importSec'||hash==='#importRequest'||(!hash&&route==='import')){openMotoImport(true);return}
-      if(hash==='#federation'||(!hash&&route==='federation')){showFederationView(true);return}
-      if(route==='cross'&&currentDiv!=='cross')switchDivision('cross');
-      if(route==='custom'&&currentDiv!=='custom')switchDivision('custom');
-      setView('workshop');
-      const id=hash.slice(1);
-      if(config.aiMode==='off'&&id==='aiSec'){goWorkshopSection('servicesSec');return}
-      if(['servicesSec','aiSec','projectsSec','calcSec'].includes(id))requestAnimationFrame(()=>document.getElementById(id).scrollIntoView());
-      else if(hash==='#workshop')window.scrollTo(0,0);
-    }
-    window.addEventListener('hashchange',syncMotoImportRoute);window.addEventListener('popstate',syncMotoImportRoute);
+    window.addEventListener('hashchange',syncMotoImportRoute);
+    window.addEventListener('popstate',syncMotoImportRoute);
 
     (function initMotoImport() {
       const frame = document.getElementById('importCompare');

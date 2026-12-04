@@ -1383,3 +1383,22 @@ body.mode-federation .btn-primary{background:linear-gradient(180deg,#ffdb8d,var(
 @media(min-width:820px){.mode-toggle-bar{grid-template-columns:repeat(4,minmax(0,1fr))}.mode-tab-btn{min-height:46px;font-size:14px}.section,#importSec,#importSec .import-form{scroll-margin-top:135px}}
 @media(max-width:360px){.mode-tab-btn{gap:4px;font-size:11px}.mode-tab-btn svg{width:14px;height:14px}}
 @media(max-height:460px) and (orientation:landscape){header{position:relative}.section,#importSec,#importSec .import-form{scroll-margin-top:16px}}
+
+/* Context navigation and scroll controls — existing industrial palette. */
+header{position:sticky;top:0}
+.reading-progress{position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--border-steel);pointer-events:none}
+#readingProgress{height:100%;width:0;background:var(--primary)}
+.drawer-head{gap:10px}
+.drawer-close{font-size:24px;min-width:44px;min-height:44px;color:#fff;line-height:1}
+.drawer-links{gap:9px}
+.drawer-links a{min-height:46px;font-size:15px;line-height:1.35;gap:8px}
+.drawer-links a.current{color:var(--primary);border-color:var(--primary);box-shadow:inset 3px 0 var(--primary)}
+.drawer-bottom{position:sticky;bottom:0;background:#0c0f17;padding-block:10px max(6px,env(safe-area-inset-bottom))}
+#drawerAction{width:100%;font-size:13px;white-space:normal;min-height:46px}
+.back-to-top{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:48px;height:48px;display:grid;place-items:center;z-index:900;background:var(--primary);color:#07080b;border:1px solid var(--primary);box-shadow:0 4px 16px #0009;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+.back-to-top svg{width:25px;height:25px}
+.back-to-top:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+.footer-top{font-family:var(--font-cond);color:var(--primary);padding:10px;min-height:44px}
+#workshopTop,#servicesSec,#aiSec,#projectsSec,#calcSec,#importSec,#importCountries,#importTypes,#importSteps,#importRebuild,#importSec .import-form,#importFaq,#federationAbout,#federationAtlas,#trackTelemetryCard,#federationRules{scroll-margin-top:var(--nav-offset,172px)}
+@media(max-width:819px){header.nav-compact{gap:4px;padding-block:4px}.nav-compact .mode-toggle-bar{gap:2px;padding:2px}.nav-compact .mode-tab-btn{padding-block:5px;min-height:44px}.nav-compact .brand-logo{font-size:16px}.nav-compact .burger-btn{height:36px}}
+@media(max-height:460px) and (orientation:landscape){header{position:relative}}

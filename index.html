@@ -62,6 +62,7 @@
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v6a4 4 0 0 1-8 0V3zM8 5H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 13v5m-4 3h8m-7-3h6"/></svg><span>Федерация</span>
       </a>
     </nav>
+    <div class="reading-progress" aria-hidden="true"><div id="readingProgress"></div></div>
   </header>
 
   <!-- МОБИЛЬНОЕ ВЫДВИЖНОЕ МЕНЮ (БУРГЕР) -->
@@ -69,35 +70,13 @@
   <aside class="mobile-drawer" id="mobileDrawer" role="dialog" aria-modal="true" aria-label="Навигация" inert aria-hidden="true">
     <div>
       <div class="drawer-head">
-        <strong style="font-family:var(--font-display); font-size:16px;">НАВИГАЦИЯ ЦЕХА</strong>
-        <button onclick="toggleMenu(false)" style="font-size:24px; color:#fff; line-height:1;">✕</button>
+        <strong id="drawerTitle" style="font-family:var(--font-display); font-size:16px;">ТЯЖЁЛЫЙ КАСТОМ</strong>
+        <button type="button" aria-label="Закрыть меню" onclick="toggleMenu(false)" class="drawer-close">✕</button>
       </div>
-      <div class="drawer-links">
-        <a href="#servicesSec" onclick="event.preventDefault(); goWorkshopSection('servicesSec');">
-          <span>01. Услуги цеха</span><span>❯</span>
-        </a>
-        <a href="#aiSec" onclick="event.preventDefault(); goWorkshopSection('aiSec');">
-          <span>02. ИИ-Диагност</span><span>❯</span>
-        </a>
-        <a href="#projectsSec" onclick="event.preventDefault(); goWorkshopSection('projectsSec');">
-          <span>03. Проекты До/После</span><span>❯</span>
-        </a>
-        <a href="#calcSec" onclick="event.preventDefault(); goWorkshopSection('calcSec');">
-          <span>04. Смета работ</span><span>❯</span>
-        </a>
-
-        <a href="import/" class="import-nav-link" onclick="event.preventDefault(); openMotoImport();">
-          <span>05. Аукционы / мотоциклы под заказ</span><span>❯</span>
-        </a>
-        <a href="federation/" onclick="event.preventDefault(); showFederationView();" class="federation-nav-link">
-          <span>Федерация</span><span>❯</span>
-        </a>
-      </div>
+      <nav class="drawer-links" id="drawerLinks" aria-label="Внутри направления"></nav>
     </div>
-    <div>
-      <button class="action-btn btn-primary" style="width:100%; font-size:13px;" onclick="goWorkshopSection('calcSec')">
-        Записаться на подъёмник
-      </button>
+    <div class="drawer-bottom">
+      <button type="button" id="drawerAction" class="action-btn btn-primary" onclick="activateDrawerAction()">Записаться на ремонт</button>
     </div>
   </aside>
 
@@ -107,7 +86,7 @@
   <main id="workshopPage">
 
     <!-- 01 / ПЕРВЫЙ ЭКРАН HERO -->
-    <section class="hero">
+    <section class="hero" id="workshopTop">
       <div>
         <div class="hero-badge" id="heroBadge">ЦЕХ ТЯЖЁЛОГО МЕТАЛЛА И V-TWIN ИНЖЕНЕРИИ</div>
         <h1 class="hero-title" id="heroTitle">
@@ -117,10 +96,10 @@
           Проектирование рам, маятников под каток 280–300 мм, аргонодуговая сварка выхлопных систем из титана и глубокий ребилд двигателей Harley-Davidson и Indian в Краснодаре.
         </p>
         <div class="hero-actions">
-          <button class="action-btn btn-primary" onclick="document.getElementById('calcSec').scrollIntoView({behavior:'smooth'})">
+          <button class="action-btn btn-primary" onclick="goCurrentSection('calcSec')">
             Рассчитать смету работ ❯
           </button>
-          <button class="action-btn btn-outline" onclick="document.getElementById('aiSec').scrollIntoView({behavior:'smooth'})">
+          <button class="action-btn btn-outline" onclick="goCurrentSection('aiSec')">
             ИИ-дефектовщик байка ❯
           </button>
         </div>
@@ -327,7 +306,7 @@
           <div class="sc-num">MOTO IMPORT / INDIVIDUAL PROJECT</div>
           <h3>ОТ ЗАРУБЕЖНОГО АУКЦИОНА ДО ВАШЕГО МОТОЦИКЛА</h3>
           <p>Работаем с запросами на разные марки, модели и классы. Можно подобрать мотоцикл в хорошем состоянии либо лот с повреждениями для последующего восстановления или переделки.</p>
-          <div class="import-actions"><a class="action-btn btn-primary" href="import/#importRequest" onclick="event.preventDefault(); routeHash('#importRequest'); document.getElementById('importRequest').scrollIntoView({behavior:scrollMode()});">Обсудить подбор ❯</a></div>
+          <div class="import-actions"><a class="action-btn btn-primary" href="import/#importRequest" onclick="event.preventDefault(); goCurrentSection('importRequest');">Обсудить подбор ❯</a></div>
           <p class="import-note">Возможность покупки, ввоза и итоговые условия уточняются по конкретному мотоциклу, документам и действующим ограничениям.</p>
         </div>
         <div class="import-visual">
@@ -335,12 +314,12 @@
           <div class="import-visual-label">IMPORT // REBUILD // CUSTOM<br>ПОДБОР • ДОСТАВКА • ПЕРЕДЕЛКА</div>
         </div>
       </div>
-      <div class="import-countries reveal-up"><div class="import-country"><strong>USA / США</strong><span>Основное направление</span></div><div class="import-country"><strong>JPN / Япония</strong><span>Поиск на аукционах</span></div><div class="import-country"><strong>CHN / Китай</strong><span>Подбор под задачу</span></div><div class="import-country"><strong>WORLD</strong><span>Другие страны по запросу</span></div></div>
-      <h3 class="import-subhead">Что можем подобрать</h3>
+      <div class="import-countries reveal-up" id="importCountries"><div class="import-country"><strong>USA / США</strong><span>Основное направление</span></div><div class="import-country"><strong>JPN / Япония</strong><span>Поиск на аукционах</span></div><div class="import-country"><strong>CHN / Китай</strong><span>Подбор под задачу</span></div><div class="import-country"><strong>WORLD</strong><span>Другие страны по запросу</span></div></div>
+      <h3 class="import-subhead" id="importTypes">Что можем подобрать</h3>
       <div class="import-types reveal-up"><article class="chamfer-box import-type"><div class="sc-num">01 / CRUISER</div><h4>Круизеры и чопперы</h4><p>Harley-Davidson, Indian и другие марки.</p></article><article class="chamfer-box import-type"><div class="sc-num">02 / SPORT</div><h4>Спортбайки и дорожные</h4><p>От повседневных моделей до спортивной техники.</p></article><article class="chamfer-box import-type"><div class="sc-num">03 / ADVENTURE</div><h4>Туристические и эндуро</h4><p>Мотоциклы для путешествий, трасс и бездорожья.</p></article><article class="chamfer-box import-type"><div class="sc-num">04 / RARE</div><h4>Редкие и классические</h4><p>Поиск конкретной модели, года и комплектации.</p></article><article class="chamfer-box import-type"><div class="sc-num">05 / REBUILD</div><h4>Мотоциклы после ДТП</h4><p>Под восстановление после оценки состояния и документов.</p></article><article class="chamfer-box import-type"><div class="sc-num">06 / CUSTOM</div><h4>Доноры для кастома</h4><p>Подбор базы для индивидуального проекта.</p></article></div>
-      <h3 class="import-subhead">Как строится проект</h3>
+      <h3 class="import-subhead" id="importSteps">Как строится проект</h3>
       <div class="import-steps reveal-up"><article class="chamfer-box import-step"><b>01 /</b><h4>Заявка и задача</h4><p>Согласуем модель, бюджет и назначение.</p></article><article class="chamfer-box import-step"><b>02 /</b><h4>Поиск и оценка</h4><p>Изучаем предложения, состояние и документы лота.</p></article><article class="chamfer-box import-step"><b>03 /</b><h4>Покупка</h4><p>Согласуем условия и предельную стоимость до покупки.</p></article><article class="chamfer-box import-step"><b>04 /</b><h4>Доставка</h4><p>Обсуждаем маршрут, расходы и необходимое оформление.</p></article><article class="chamfer-box import-step"><b>05 /</b><h4>Диагностика</h4><p>После получения оцениваем состояние и объём работ.</p></article><article class="chamfer-box import-step"><b>06 /</b><h4>Готовый проект</h4><p>По желанию — восстановление, тюнинг или кастомизация.</p></article></div>
-      <h3 class="import-subhead">Восстановление и кастомизация</h3>
+      <h3 class="import-subhead" id="importRebuild">Восстановление и кастомизация</h3>
       <div class="import-bottom">
         <div class="chamfer-box import-compare reveal-up">
           <div class="sc-num">REBUILD LAB // СРАВНЕНИЕ СОСТОЯНИЯ</div>
@@ -382,7 +361,7 @@
         </form>
       </div>
 
-      <h2 class="import-subhead">Частые вопросы</h2>
+      <h2 class="import-subhead" id="importFaq">Частые вопросы</h2>
       <div class="import-faq">
         <details class="chamfer-box"><summary>Можно ли заказать конкретную марку и модель?</summary><p>Да, можно указать модель, год, комплектацию и бюджет. Возможность покупки и ввоза уточняется по конкретному предложению.</p></details>
         <details class="chamfer-box"><summary>Можно ли привезти мотоцикл после ДТП?</summary><p>Да, рассматриваем такие варианты для восстановления и кастом-проектов. Перед покупкой важно оценить повреждения, документы и предполагаемые расходы.</p></details>
@@ -395,13 +374,13 @@
   </main>
 
   <main id="federationPage">
-    <div class="fed-hero-block">
+    <div class="fed-hero-block" id="federationAbout">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; gap:8px;">
         <span style="font-family:var(--font-cond); color:var(--gold); font-size:12px; font-weight:700;">
           РОО ФМСКК • СВЕДЕНИЯ УТОЧНЯЮТСЯ
         </span>
         <button class="action-btn btn-outline" style="padding:6px 12px; font-size:11px;" onclick="showWorkshopView()">
-          ← В цех кастома
+          ← На главную
         </button>
       </div>
 
@@ -414,7 +393,7 @@
     </div>
 
     <!-- ИНТЕРАКТИВНЫЙ СПУТНИКОВЫЙ АТЛАС ЗЕМЛИ (GOOGLE EARTH СТИЛЬ) -->
-    <section class="section" style="padding-top:24px;">
+    <section class="section" id="federationAtlas" style="padding-top:24px;">
       <div class="section-head reveal-up">
         <div class="section-kicker">СПУТНИКОВЫЙ АТЛАС ТРАСС</div>
         <h2 class="section-title">СПУТНИКОВЫЙ <em>3D-АТЛАС ТРАСС КУБАНИ</em></h2>
@@ -492,7 +471,7 @@
     </section>
 
     <!-- ТАБЛИЦА РЕГЛАМЕНТА МФР -->
-    <section class="section" style="background:#090b10;">
+    <section class="section" id="federationRules" style="background:#090b10;">
       <div class="section-head reveal-up">
         <div class="section-kicker">РЕГЛАМЕНТ СПОРТИВНОЙ ТЕХКОМИССИИ МФР</div>
         <h2 class="section-title">КЛАССЫ <em>И ТЕХКОМИССИЯ</em></h2>
@@ -546,11 +525,15 @@
   </main>
 
   <!-- ПОДВАЛ -->
+  <button type="button" id="backToTop" class="back-to-top" aria-label="Наверх" title="Наверх" hidden>
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+  </button>
   <footer>
     <div>
       <strong style="color:#fff;">МОТО-АЛЬЯНС КУБАНЬ</strong> — Центр кастомайзинга, ремонта и подготовки мотоспорта Кубани.
     </div>
     <div id="companyFooter">г. Краснодар • График уточняется</div>
+    <button type="button" class="footer-top" onclick="goCurrentSection(currentNavigation().top)">↑ Наверх</button>
   </footer>
 
   <!-- Скрипт Leaflet для Спутника Google Earth -->
