@@ -426,9 +426,9 @@
     <section class="section" id="federationAtlas" style="padding-top:24px;">
       <div class="section-head reveal-up">
         <div class="section-kicker">СПУТНИКОВЫЙ АТЛАС ТРАСС</div>
-        <h2 class="section-title">СПУТНИКОВЫЙ <em>3D-АТЛАС ТРАСС КУБАНИ</em></h2>
+        <h2 class="section-title">СПУТНИКОВЫЙ <em>АТЛАС ТРАСС КУБАНИ</em></h2>
         <p style="font-size:12px; color:var(--text-muted);">
-          Нажмите на любую трассу ниже — спутник плавно приблизит Землю прямо к треку, покажет рельеф, перепады высот и грунтовое полотно:
+          Выберите трассу. Спутниковая карта показывает подтверждённое местоположение. Снимки архивные, не в реальном времени; точные контуры отображаются только при наличии проверенных геоданных.
         </p>
       </div>
 
@@ -436,24 +436,24 @@
       <div class="track-pills-row">
         <button class="track-pill-btn active" id="pill0" onclick="zoomToTrack(0)">
           <strong>01. ВДЦ «Орлёнок»</strong>
-          <span>Новомихайловский • MXGP ❯</span>
+          <span>Координаты подтверждены ❯</span>
         </button>
         <button class="track-pill-btn" id="pill1" onclick="zoomToTrack(1)">
           <strong>02. «Белая Стрела»</strong>
-          <span>Краснодар • Суглинок ❯</span>
+          <span>Требует проверки ❯</span>
         </button>
         <button class="track-pill-btn" id="pill2" onclick="zoomToTrack(2)">
           <strong>03. «Чембурка»</strong>
-          <span>Анапа • Морской песок ❯</span>
+          <span>Требует проверки ❯</span>
         </button>
         <button class="track-pill-btn" id="pill3" onclick="zoomToTrack(3)">
           <strong>04. «Хребет Маркотх»</strong>
-          <span>Геленджик • Хард-Эндуро ❯</span>
+          <span>Нужен GPS-трек ❯</span>
         </button>
       </div>
 
       <!-- Контейнер спутниковой карты с тактическим HUD -->
-      <div class="satellite-viewport-box reveal-up">
+      <div class="satellite-viewport-box reveal-up" id="trackMapPanel">
         <div class="earth-hud-corners">
           <div class="earth-c-tl"></div>
           <div class="earth-c-tr"></div>
@@ -462,40 +462,39 @@
         </div>
 
         <div class="earth-hud-top">
-          <div class="earth-badge" id="earthHudLabel">ОРБИТА: ТРАССА ВДЦ «ОРЛЁНОК» (MXGP)</div>
-          <a class="earth-action-direct" id="googleEarthLink" href="https://earth.google.com/web/@44.2565,38.8375,120a,1200d,35y,0h,45t,0r" target="_blank" rel="noopener">
-            Google Earth 3D ↗
+          <div class="earth-badge" id="earthHudLabel">ОРЛЁНОК / СПУТНИКОВЫЙ ВИД</div>
+          <a class="earth-action-direct" id="googleEarthLink" href="https://earth.google.com/web/@44.26446388888889,38.81816944444445,0a,800d,35y,0h,0t,0r" target="_blank" rel="noopener">
+            Google Earth ↗
           </a>
         </div>
 
-        <div id="earthMap"></div>
-
-        <!-- Тактический профиль высот поверх карты -->
-        <div class="earth-elevation-panel">
-          <div>
-            <div style="font-size:9px; color:var(--gold); font-family:var(--font-cond); text-transform:uppercase;">
-              ПЕРЕПАД ВЫСОТ
-            </div>
-            <strong id="trackAltOverlay" style="font-size:12px; color:#fff;">Перепад: 40 м</strong>
-          </div>
-          <div style="font-size:9px; color:var(--text-muted); font-family:var(--font-cond); text-align:right;">
-            AZIMUTH: <span style="color:#fff;">035° N</span><br>GPS SATELLITES: <span style="color:#10b981;">18 LOCK</span>
-          </div>
+        <div id="earthMap" aria-label="Спутниковая карта выбранной трассы"></div>
+        <div id="trackMapUnavailable" class="track-map-message" hidden></div>
+        <div id="trackMapControls" class="track-map-controls">
+          <button type="button" class="action-btn btn-outline" id="trackReset">К трассе</button>
+          <button type="button" class="action-btn btn-outline" id="trackLabels" aria-pressed="false">Названия: выкл.</button>
+          <button type="button" class="action-btn btn-outline" id="trackFull" aria-expanded="false">На весь экран</button>
         </div>
+        <p id="trackMapStatus" class="track-map-status" role="status">Загрузка спутникового слоя…</p>
       </div>
 
       <!-- Информационная карточка активной трассы -->
       <div class="chamfer-box reveal-up" style="padding:16px; margin-top:10px;" id="trackTelemetryCard">
         <h3 style="font-family:var(--font-display); font-size:17px; text-transform:uppercase; color:#fff;" id="trackNameOut">
-          СТК ВДЦ «Орлёнок» (Туапсинский район)
+          Мотокроссовая трасса ВДЦ «Орлёнок»
         </h3>
         <p style="font-size:12px; color:var(--text-muted); margin:6px 0 12px;" id="trackDescOut">
-          Трасса Чемпионата Мира MXGP на берегу Черного моря. Плотный морской глинозём, каскадные спуски и разрывные столы до 32 м.
+          Туапсинский район, ВДЦ «Орлёнок». Здесь проводились этапы MXGP. Организатор RGP MX опубликовал параметры трассы 8 мая 2026 года. Координаты места взяты из справочника MXGP 2020; актуальный контур гоночного полотна не подтверждён.
         </p>
         <div class="stand-specs-row" style="border-top:1px solid var(--border-steel); padding-top:10px;">
           <div><span style="font-size:9px; color:var(--text-muted); text-transform:uppercase;">Длина полотна</span><strong id="trackLenOut" style="font-size:13px; color:#fff;">1 850 м</strong></div>
-          <div><span style="font-size:9px; color:var(--text-muted); text-transform:uppercase;">Перепад высот</span><strong id="trackAltOut" style="font-size:13px; color:#fff;">40 метров</strong></div>
-          <div><span style="font-size:9px; color:var(--text-muted); text-transform:uppercase;">Тип покрытия</span><strong id="trackSoilOut" style="font-size:13px; color:var(--gold);">Морская глина</strong></div>
+          <div><span style="font-size:9px; color:var(--text-muted); text-transform:uppercase;">Перепад высот</span><strong id="trackAltOut" style="font-size:13px; color:#fff;">12 м</strong></div>
+          <div><span style="font-size:9px; color:var(--text-muted); text-transform:uppercase;">Тип покрытия</span><strong id="trackSoilOut" style="font-size:13px; color:var(--gold);">Глиняная почва</strong></div>
+        </div>
+        <p class="track-map-status" id="trackEvidenceStatus">Местоположение подтверждено • контур не подтверждён</p>
+        <div class="track-sources" id="trackSources">
+          <a href="https://offroadcracks.com/wp-content/uploads/2020/02/YOU-20-12840_MXGP_Official-guide_LD.pdf#page=96" target="_blank" rel="noopener noreferrer">MXGP Guide 2020 — координаты ↗</a>
+          <a href="https://rgpmx.ru/news/39" target="_blank" rel="noopener noreferrer">RGP MX — параметры трассы ↗</a>
         </div>
       </div>
     </section>

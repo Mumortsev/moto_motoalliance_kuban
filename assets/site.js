@@ -209,7 +209,8 @@
       const root=document.getElementById(view==='workshop'?'workshopPage':view==='import'?'motoImportPage':'federationPage');
       root.querySelectorAll('.reveal-up').forEach(e=>e.classList.add('revealed'));
       renderContextMenu();
-      if(view==='federation')ensureMapLibrary().then(()=>{if(activeView==='federation')initEarthMapIfNeeded()});
+      if(view==='federation')zoomToTrack(activeTrackIndex);
+      else if(trackMapPanel.classList.contains('track-expanded'))setTrackExpanded(false);
     }
     function showWorkshopView(){navigateTheme('custom',{restore:false})}
     function showFederationView(){navigateTheme('federation')}
@@ -225,80 +226,82 @@
     });
 
     // Инициализация Спутниковой Карты Google Earth с защитой от сбоя сети
-    function initEarthMapIfNeeded() {
-      setTimeout(() => {
-        if (typeof L === 'undefined') {
-          const m = document.getElementById('earthMap');
-          if (m) {
-            m.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#8e97a8;font-family:var(--font-cond);text-align:center;padding:24px;line-height:1.6;">'
-              + 'КАРТА ВРЕМЕННО НЕДОСТУПНА<br><span style="color:#f0be5d;font-size:11px;">Сведения о выбранной трассе остаются доступны. Можно открыть Google Earth по ссылке выше.</span></div>';
-          }
-          return;
-        }
-
-        if (!earthMap) {
-          earthMap = L.map('earthMap', {
-            zoomControl: false,
-            attributionControl: true
-          }).setView([earthTracksData[0].lat, earthTracksData[0].lng], earthTracksData[0].zoom);
-
-          L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-            maxZoom: 18, attribution: 'Imagery &copy; Esri and contributors'
-          }).addTo(earthMap);
-
-          L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
-            maxZoom: 18, attribution: 'Labels &copy; Esri and contributors'
-          }).addTo(earthMap);
-
-          zoomToTrack(activeTrackIndex);
-        } else {
-          earthMap.invalidateSize();
-        }
-      }, 120);
+    function trackHasLocation(track){return !!track&&Number.isFinite(track.lat)&&Number.isFinite(track.lng)}
+    let trackLabelsLayer=null,trackImageryLayer=null,trackGeometryLayer=null,trackLabelsEnabled=false;
+    const trackMapPanel=document.getElementById('trackMapPanel');
+    function mapMessage(message){document.getElementById('trackMapStatus').textContent=message}
+    function verifiedGeometry(track){
+      // Geometry is accepted only with explicit source metadata and independently verified coordinates.
+      return track?.geometryVerified===true&&typeof track.geometrySource==='string'&&Array.isArray(track.geometry)&&track.geometry.length>=2&&track.geometry.every(p=>Array.isArray(p)&&p.length===2&&Number.isFinite(p[0])&&Number.isFinite(p[1])&&Math.abs(p[0])<=90&&Math.abs(p[1])<=180)?track.geometry:null;
     }
-
-    // Зум к конкретной трассе + анимация сонара
-    function zoomToTrack(idx) {
-      const data = earthTracksData[idx];
-      if(!data)return;
-      activeTrackIndex=idx;
-      document.querySelectorAll('.track-pill-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
-
-      document.getElementById('earthHudLabel').innerText = data.hud;
-      document.getElementById('googleEarthLink').href = data.earthUrl;
-      document.getElementById('trackNameOut').innerText = data.name;
-      document.getElementById('trackDescOut').innerText = data.desc;
-      document.getElementById('trackLenOut').innerText = data.len;
-      document.getElementById('trackAltOut').innerText = data.alt;
-      document.getElementById('trackSoilOut').innerText = data.soil;
-
-      // Обновляем тактическую плашку перепада высот
-      const altOverlay = document.getElementById('trackAltOverlay');
-      if (altOverlay) altOverlay.innerText = `Перепад: ${data.alt}`;
-
-      if (typeof L !== 'undefined' && earthMap) {
-        earthMap.flyTo([data.lat, data.lng], data.zoom, {
-          duration: reducedMotion()?0.01:1.8,
-          easeLinearity: 0.25
-        });
-
-        if (activeTrackMarker) earthMap.removeLayer(activeTrackMarker);
-
-        // Интерактивный пульсирующий сонар радара
-        const customIcon = L.divIcon({
-          className: 'custom-track-pin',
-          html: `<div style="position:relative;">
-            <div class="radar-pulse-ring"></div>
-            <div style="background:#f0be5d; width:16px; height:16px; border-radius:50%; border:2px solid #000; box-shadow:0 0 14px #f0be5d;"></div>
-          </div>`,
-          iconSize: [16, 16],
-          iconAnchor: [8, 8]
-        });
-
-        activeTrackMarker = L.marker([data.lat, data.lng], { icon: customIcon }).addTo(earthMap);
+    function clearTrackGeometry(){
+      if(earthMap&&trackGeometryLayer){earthMap.removeLayer(trackGeometryLayer);trackGeometryLayer=null}
+      if(earthMap&&activeTrackMarker){earthMap.removeLayer(activeTrackMarker);activeTrackMarker=null}
+    }
+    function focusTrack(){
+      const track=earthTracksData[activeTrackIndex];
+      if(!earthMap||!trackHasLocation(track))return;
+      earthMap.invalidateSize();
+      clearTrackGeometry();
+      const geometry=verifiedGeometry(track);
+      if(geometry){
+        trackGeometryLayer=L.polyline(geometry,{color:'#f0be5d',weight:4,opacity:.95}).addTo(earthMap);
+        earthMap.fitBounds(trackGeometryLayer.getBounds(),{padding:[24,24],maxZoom:19,animate:!reducedMotion()});
+      }else{
+        earthMap.setView([track.lat,track.lng],track.zoom||17,{animate:false});
+        activeTrackMarker=L.circleMarker([track.lat,track.lng],{radius:5,color:'#f0be5d',fillOpacity:.8,weight:2}).addTo(earthMap).bindTooltip('Точка из источника, не старт/финиш');
       }
     }
-
+    function initEarthMapIfNeeded(){
+      if(activeView!=='federation')return;
+      const track=earthTracksData[activeTrackIndex];
+      if(!trackHasLocation(track)){zoomToTrack(activeTrackIndex);return}
+      if(typeof L==='undefined'){
+        mapMessage('Спутниковый слой недоступен. Можно открыть подтверждённую точку в Google Earth.');
+        return;
+      }
+      if(!earthMap){
+        earthMap=L.map('earthMap',{zoomControl:true,attributionControl:true,scrollWheelZoom:false,maxZoom:20}).setView([track.lat,track.lng],track.zoom||17);
+        trackImageryLayer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:20,attribution:'Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community'}).addTo(earthMap);
+        trackImageryLayer.on('tileerror',()=>{if(trackHasLocation(earthTracksData[activeTrackIndex]))mapMessage('Часть спутниковых снимков недоступна. Попробуйте Google Earth.')});
+        trackImageryLayer.on('load',()=>{if(trackHasLocation(earthTracksData[activeTrackIndex]))mapMessage('Архивный спутниковый слой Esri • дата съёмки не установлена. '+(verifiedGeometry(earthTracksData[activeTrackIndex])?'Контур из проверенного источника.':'Контур трассы не подтверждён.'))});
+        trackLabelsLayer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:20,attribution:'Labels © Esri and contributors'});
+        if(trackLabelsEnabled)trackLabelsLayer.addTo(earthMap);
+      }
+      focusTrack();
+    }
+    function zoomToTrack(idx){
+      const track=earthTracksData[idx];if(!track)return;
+      activeTrackIndex=idx;
+      document.querySelectorAll('.track-pill-btn').forEach((b,i)=>{b.classList.toggle('active',i===idx);b.setAttribute('aria-pressed',String(i===idx))});
+      for(const [id,key] of [['earthHudLabel','hud'],['trackNameOut','name'],['trackDescOut','desc'],['trackLenOut','len'],['trackAltOut','alt'],['trackSoilOut','soil'],['trackEvidenceStatus','status']])document.getElementById(id).textContent=track[key];
+      const verified=trackHasLocation(track),earthLink=document.getElementById('googleEarthLink');
+      earthLink.hidden=!verified;if(verified)earthLink.href=track.earthUrl;else earthLink.removeAttribute('href');
+      document.getElementById('trackSources').replaceChildren(...track.sources.map(source=>{const a=document.createElement('a');a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=source.label+' ↗';return a}));
+      document.getElementById('earthMap').hidden=!verified;
+      document.getElementById('trackMapControls').hidden=!verified;
+      const placeholder=document.getElementById('trackMapUnavailable');
+      placeholder.hidden=verified;placeholder.textContent=verified?'':track.status+'. Чтобы не показывать чужую территорию, спутниковая карта для этого объекта пока отключена.';
+      if(!verified){clearTrackGeometry();if(trackMapPanel.classList.contains('track-expanded'))setTrackExpanded(false);mapMessage('Для отображения нужны подтверждённые координаты или геопривязанный GPS-трек.');return}
+      mapMessage('Архивный спутниковый слой Esri • контур трассы не подтверждён.');
+      if(activeView==='federation'){if(earthMap)requestAnimationFrame(focusTrack);else ensureMapLibrary().then(initEarthMapIfNeeded)}
+    }
+    document.getElementById('trackReset').addEventListener('click',focusTrack);
+    document.getElementById('trackLabels').addEventListener('click',()=>{
+      trackLabelsEnabled=!trackLabelsEnabled;
+      if(earthMap&&trackLabelsLayer){if(trackLabelsEnabled)trackLabelsLayer.addTo(earthMap);else earthMap.removeLayer(trackLabelsLayer)}
+      const btn=document.getElementById('trackLabels');btn.setAttribute('aria-pressed',String(trackLabelsEnabled));btn.textContent='Названия: '+(trackLabelsEnabled?'вкл.':'выкл.');
+    });
+    function setTrackExpanded(expanded){
+      trackMapPanel.classList.toggle('track-expanded',expanded);
+      document.body.classList.toggle('track-map-open',expanded);
+      const btn=document.getElementById('trackFull');btn.textContent=expanded?'Свернуть карту':'На весь экран';btn.setAttribute('aria-expanded',String(expanded));
+      requestAnimationFrame(()=>earthMap?.invalidateSize());
+      if(expanded)btn.focus({preventScroll:true});
+    }
+    document.getElementById('trackFull').addEventListener('click',()=>setTrackExpanded(!trackMapPanel.classList.contains('track-expanded')));
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&trackMapPanel.classList.contains('track-expanded'))setTrackExpanded(false)});
+    
     // Переключение режимов (Кастом / Кросс) с неоновым импульсом и шкалами
     function switchDivision(div) {
       if (!divisionData[div]) return;
