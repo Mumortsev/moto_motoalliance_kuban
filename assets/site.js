@@ -31,7 +31,10 @@
     };
     const navPaths={custom:'',cross:'cross-enduro/',import:'import/',federation:'federation/'};
     const scrollPositions=new Map();
-    let navFrame=0, navigationPending=false, navGeneration=0, lastRouteHref='', activeMenuId='';
+    let navFrame=0, navigationPending=false, navGeneration=0, lastRouteHref='', activeMenuId='', scrollSaveTimer=0;
+    const entryPositions=new Map();let entryCounter=0;
+    const newEntryId=()=>Date.now().toString(36)+'-'+(++entryCounter).toString(36);
+    if(!history.state?.motoEntry)history.replaceState({...history.state,motoEntry:newEntryId()},'',location.href);
     if('scrollRestoration' in history)history.scrollRestoration='manual';
     function currentTheme(){return activeView==='workshop'?currentDiv:activeView}
     function currentNavigation(){return navDefinitions[currentTheme()]}
@@ -41,13 +44,21 @@
       if(id&&id!==navDefinitions[theme].top)url.hash=id;
       return url;
     }
-    function rememberPosition(){
+    function rememberPosition(defer=false){
       if(navigationPending)return;
-      scrollPositions.set(currentTheme(),window.scrollY);
-      if(location.href===lastRouteHref)history.replaceState({...history.state,motoScroll:window.scrollY},'',location.href);
+      const y=window.scrollY, href=location.href, entry=history.state?.motoEntry;
+      scrollPositions.set(currentTheme(),y);
+      if(href!==lastRouteHref||!entry)return;
+      entryPositions.set(entry,y);
+      clearTimeout(scrollSaveTimer);
+      const save=()=>{
+        if(location.href===href&&history.state?.motoEntry===entry&&history.state.motoScroll!==y)history.replaceState({...history.state,motoScroll:y},'',href);
+      };
+      if(defer)scrollSaveTimer=setTimeout(save,300);else save();
     }
     function pushNavigation(url){
-      if(url.href!==location.href)history.pushState({},'',url.href);
+      clearTimeout(scrollSaveTimer);
+      if(url.href!==location.href)history.pushState({motoEntry:newEntryId()},'',url.href);
       lastRouteHref=location.href;
     }
     function renderContextMenu(){
@@ -86,7 +97,7 @@
     }
     function scheduleScrollUI(){
       if(navFrame)return;
-      navFrame=requestAnimationFrame(()=>{navFrame=0;updateScrollUI();rememberPosition()});
+      navFrame=requestAnimationFrame(()=>{navFrame=0;updateScrollUI();rememberPosition(true)});
     }
     function finishNavigation(id,position,focus=false){
       const generation=++navGeneration;navigationPending=true;
@@ -127,7 +138,7 @@
       rememberPosition();pushNavigation(navUrl(currentTheme()));
       const generation=++navGeneration;navigationPending=true;
       window.scrollTo({top:0,behavior:scrollMode()});
-      const settle=()=>{if(generation!==navGeneration)return;if(window.scrollY>2){requestAnimationFrame(settle);return}navigationPending=false;document.querySelector('header').classList.remove('nav-compact');updateScrollUI();rememberPosition()};
+      const settle=()=>{if(generation!==navGeneration||!navigationPending)return;if(window.scrollY>2){requestAnimationFrame(settle);return}navigationPending=false;document.querySelector('header').classList.remove('nav-compact');updateScrollUI();rememberPosition()};
       requestAnimationFrame(settle);
       setTimeout(()=>{if(generation===navGeneration&&navigationPending){navigationPending=false;updateScrollUI();rememberPosition()}},1200);
     });
@@ -895,12 +906,15 @@
       if(hash==='importSec'||hash.startsWith('import'))theme='import';
       else if(hash==='federation'||hash==='federationAbout'||hash==='federationAtlas'||hash==='federationRules'||hash==='trackTelemetryCard')theme='federation';
       else if(['workshop','workshopTop','servicesSec','aiSec','projectsSec','calcSec'].includes(hash)&&!['custom','cross'].includes(theme))theme='custom';
+      clearTimeout(scrollSaveTimer);
       if(event&&!navigationPending)scrollPositions.set(currentTheme(),window.scrollY);
+      if(!history.state?.motoEntry)history.replaceState({...history.state,motoEntry:newEntryId()},'',location.href);
       toggleMenu(false);
       if(theme==='custom'||theme==='cross'){if(theme!==currentDiv)switchDivision(theme);setView('workshop')}else setView(theme);
       const id=availableNavItems().some(([key])=>key===hash)?hash:hash==='aiSec'&&config.aiMode==='off'?'servicesSec':navDefinitions[theme].top;
       lastRouteHref=location.href;
-      finishNavigation(id,event&&Number.isFinite(history.state?.motoScroll)?history.state.motoScroll:undefined);
+      const stored=entryPositions.get(history.state?.motoEntry)??history.state?.motoScroll;
+      finishNavigation(id,Number.isFinite(stored)?stored:undefined);
     }
     window.addEventListener('hashchange',syncMotoImportRoute);
     window.addEventListener('popstate',syncMotoImportRoute);
