@@ -73,10 +73,40 @@
         <strong id="drawerTitle" style="font-family:var(--font-display); font-size:16px;">ТЯЖЁЛЫЙ КАСТОМ</strong>
         <button type="button" aria-label="Закрыть меню" onclick="toggleMenu(false)" class="drawer-close">✕</button>
       </div>
-      <nav class="drawer-links" id="drawerLinks" aria-label="Внутри направления"></nav>
+      <nav class="drawer-links" id="drawerLinks" aria-label="Внутри направления">
+        <div class="drawer-menu-group" data-menu-theme="custom">
+          <a data-target="workshopTop" href="./"><span>01. Главная раздела</span><span aria-hidden="true">❯</span></a>
+          <a data-target="servicesSec" href="./#servicesSec"><span>02. Услуги мастерской</span><span aria-hidden="true">❯</span></a>
+          <a data-target="aiSec" href="./#aiSec"><span>03. ИИ-инженер</span><span aria-hidden="true">❯</span></a>
+          <a data-target="projectsSec" href="./#projectsSec"><span>04. Проекты до/после</span><span aria-hidden="true">❯</span></a>
+          <a data-target="calcSec" href="./#calcSec"><span>05. Калькулятор стоимости</span><span aria-hidden="true">❯</span></a>
+        </div>
+        <div class="drawer-menu-group" data-menu-theme="cross" hidden>
+          <a data-target="workshopTop" href="cross-enduro/"><span>01. Главная раздела</span><span aria-hidden="true">❯</span></a>
+          <a data-target="servicesSec" href="cross-enduro/#servicesSec"><span>02. Услуги мастерской</span><span aria-hidden="true">❯</span></a>
+          <a data-target="aiSec" href="cross-enduro/#aiSec"><span>03. ИИ-инженер</span><span aria-hidden="true">❯</span></a>
+          <a data-target="projectsSec" href="cross-enduro/#projectsSec"><span>04. Выполненные проекты</span><span aria-hidden="true">❯</span></a>
+          <a data-target="calcSec" href="cross-enduro/#calcSec"><span>05. Калькулятор стоимости</span><span aria-hidden="true">❯</span></a>
+        </div>
+        <div class="drawer-menu-group" data-menu-theme="import" hidden>
+          <a data-target="importSec" href="import/"><span>01. Главная раздела</span><span aria-hidden="true">❯</span></a>
+          <a data-target="importCountries" href="import/#importCountries"><span>02. География поставок</span><span aria-hidden="true">❯</span></a>
+          <a data-target="importTypes" href="import/#importTypes"><span>03. Категории мотоциклов</span><span aria-hidden="true">❯</span></a>
+          <a data-target="importSteps" href="import/#importSteps"><span>04. Этапы работы</span><span aria-hidden="true">❯</span></a>
+          <a data-target="importRebuild" href="import/#importRebuild"><span>05. Восстановление и кастомизация</span><span aria-hidden="true">❯</span></a>
+          <a data-target="importRequest" href="import/#importRequest"><span>06. Заявка на подбор</span><span aria-hidden="true">❯</span></a>
+          <a data-target="importFaq" href="import/#importFaq"><span>07. Частые вопросы</span><span aria-hidden="true">❯</span></a>
+        </div>
+        <div class="drawer-menu-group" data-menu-theme="federation" hidden>
+          <a data-target="federationAbout" href="federation/"><span>01. О Федерации / начало</span><span aria-hidden="true">❯</span></a>
+          <a data-target="federationAtlas" href="federation/#federationAtlas"><span>02. Спутниковый атлас трасс</span><span aria-hidden="true">❯</span></a>
+          <a data-target="trackTelemetryCard" href="federation/#trackTelemetryCard"><span>03. Информация о трассах</span><span aria-hidden="true">❯</span></a>
+          <a data-target="federationRules" href="federation/#federationRules"><span>04. Классы и техкомиссия</span><span aria-hidden="true">❯</span></a>
+        </div>
+      </nav>
     </div>
     <div class="drawer-bottom">
-      <button type="button" id="drawerAction" class="action-btn btn-primary" onclick="activateDrawerAction()">Записаться на ремонт</button>
+      <a id="drawerAction" class="action-btn btn-primary" href="./#calcSec">Записаться на ремонт</a>
     </div>
   </aside>
 

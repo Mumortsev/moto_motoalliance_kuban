@@ -120,8 +120,8 @@ with sync_playwright() as p:
             page.locator("#"+tab).click()
             for id in ids:
                 page.locator(".burger-btn").click()
-                expect(page.locator("#drawerLinks a").evaluate_all("els=>els.map(e=>e.dataset.target)")==ids)
-                page.locator('#drawerLinks [data-target="'+id+'"]').click()
+                expect(page.locator("#drawerLinks .drawer-menu-group:not([hidden]) a:not([hidden])").evaluate_all("els=>els.map(e=>e.dataset.target)")==ids)
+                page.locator('#drawerLinks .drawer-menu-group:not([hidden]) [data-target="'+id+'"]').click()
                 page.wait_for_function("!navigationPending")
                 expect(page.locator("body").get_attribute("data-theme")==theme)
                 expect(page.locator("#mobileDrawer").get_attribute("aria-hidden")=="true")
@@ -141,6 +141,38 @@ with sync_playwright() as p:
         page.wait_for_function("!navigationPending")
         expect(page.locator("body").get_attribute("data-theme")=="federation")
     check("context menu all links and CTA on four directions",context_navigation)
+    def static_menu():
+        from html.parser import HTMLParser
+        class MenuParser(HTMLParser):
+            def __init__(self):
+                super().__init__();self.groups={};self.active=None;self.assets=[]
+            def handle_starttag(self,tag,attrs):
+                a=dict(attrs)
+                if "data-menu-theme" in a:
+                    self.active=a["data-menu-theme"];self.groups[self.active]=["hidden" in a,[]]
+                if tag=="a" and "data-target" in a and self.active:
+                    self.groups[self.active][1].append(a["data-target"])
+                for key in ("src","href"):
+                    if a.get(key,"").startswith(("assets/site.js","assets/site.css","assets/config.js","assets/content.js")):self.assets.append(a[key])
+            def handle_endtag(self,tag):
+                if tag=="div" and self.active:self.active=None
+        for path,theme,count in (("","custom",5),("cross-enduro/","cross",5),("import/","import",7),("federation/","federation",4)):
+            response=page.request.get(url+path);expect(response.ok)
+            parser=MenuParser();parser.feed(response.text())
+            expect(len(parser.groups)==4)
+            expect([name for name,(hidden,items) in parser.groups.items() if not hidden]==[theme])
+            expect(len(parser.groups[theme][1])==count)
+            expect(len(parser.assets)==4 and all("?v=" in a for a in parser.assets))
+        # Simulate unavailable JavaScript: raw HTML still contains the active menu.
+        blocked=browser.new_context(viewport={"width":390,"height":844})
+        try:
+            p=blocked.new_page()
+            p.route("**/assets/site.js*",lambda route:route.abort())
+            p.goto(url+"import/?demo=1")
+            expect(p.locator('#drawerLinks [data-menu-theme="import"] a').count()==7)
+            expect(p.locator('#drawerLinks [data-menu-theme="import"]').get_attribute("hidden") is None)
+        finally:blocked.close()
+    check("static navigation survives missing script and versioned assets",static_menu)
     def top_and_drafts():
         page.goto(url+"?demo=1")
         page.wait_for_function("!navigationPending")
@@ -164,13 +196,14 @@ with sync_playwright() as p:
         page.wait_for_function("!navigationPending")
         page.locator("#btnCustom").click()
         page.wait_for_function("!navigationPending")
-        expect(abs(page.evaluate("window.scrollY")-saved)<50)
+        actual=page.evaluate("window.scrollY")
+        if abs(actual-saved)>=50:raise AssertionError(f"scroll restoration: expected {saved}, got {actual}")
         page.evaluate("window.scrollTo(0,Math.min(750,document.documentElement.scrollHeight-innerHeight))")
         page.wait_for_function("!document.getElementById('backToTop').hidden")
         page.locator("#backToTop").click()
         page.wait_for_function("window.scrollY<3")
         expect(page.locator("body").get_attribute("data-theme")=="custom")
-        expect(page.locator("#backToTop").is_hidden())
+        page.wait_for_function("document.getElementById('backToTop').hidden")
     check("return scroll, isolated form drafts and back to top",top_and_drafts)
     def group():
         page.goto(url+"?demo=1")

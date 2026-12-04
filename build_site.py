@@ -1,5 +1,5 @@
 """Generate isolated public build; keep unapproved demos out of search."""
-import argparse, html, json, os, re, shutil
+import argparse, hashlib, html, json, os, re, shutil
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 ROUTES={"":("custom","Мото-Альянс Кубань — мотомастерская","Мотосервис, кастомизация и подготовка мотоциклов."),"custom":("custom","Кастом и V-Twin — Мото-Альянс Кубань","Кастомизация и обслуживание V-Twin."),"cross-enduro":("cross","Кросс и эндуро — Мото-Альянс Кубань","Обслуживание и подготовка спортивной мототехники."),"import":("import","Мотоциклы под заказ — Мото-Альянс Кубань","Подбор мотоциклов за рубежом и проекты восстановления."),"federation":("federation","Мотоспорт Кубани — Мото-Альянс Кубань","Информационный раздел о мотоспорте и трассах Кубани.")}
@@ -50,10 +50,22 @@ def main():
     mode=os.getenv("AI_MODE","demo")
     if mode not in ("demo","off","online"):raise SystemExit("Invalid AI_MODE")
     (out/"assets/config.js").write_text("window.MOTO_CONFIG=Object.freeze("+json.dumps({"contentApproved":approved,"aiMode":mode,"staticDemo":os.getenv("STATIC_DEMO","false").lower()=="true"})+");\n")
+    # Each deployed HTML references exact asset content, preventing mixed cached releases.
+    for name in ("site.css","content.js","config.js","site.js"):
+        version=hashlib.sha256((out/"assets"/name).read_bytes()).hexdigest()[:16]
+        source=source.replace('"assets/'+name+'"','"assets/'+name+'?v='+version+'"')
+    drawer_titles={"custom":"ТЯЖЁЛЫЙ КАСТОМ","cross":"КРОСС И ЭНДУРО","import":"АУКЦИОНЫ","federation":"ФЕДЕРАЦИЯ"}
+    drawer_actions={"custom":("./#calcSec","Записаться на ремонт"),"cross":("cross-enduro/#calcSec","Записаться на обслуживание"),"import":("import/#importRequest","Подобрать мотоцикл"),"federation":("federation/#federationAtlas","Открыть атлас трасс")}
     for route,(view,title,desc) in ROUTES.items():
         dest=out/route;dest.mkdir(exist_ok=True)
         page=source.replace('<html lang="ru">','<html lang="ru" data-route="'+view+'">',1)
         page=page.replace("<body>",'<body class="mode-'+view+'" data-theme="'+view+'">',1)
+        page=re.sub(r'data-menu-theme="(custom|cross|import|federation)"(?: hidden)?',lambda m:m[0].removesuffix(" hidden")+("" if m[1]==view else " hidden"),page)
+        page=page.replace('>ТЯЖЁЛЫЙ КАСТОМ</strong>','>'+drawer_titles[view]+'</strong>',1)
+        action_href,action_label=drawer_actions[view]
+        page=page.replace('id="drawerAction" class="action-btn btn-primary" href="./#calcSec">Записаться на ремонт','id="drawerAction" class="action-btn btn-primary" href="'+action_href+'">'+action_label,1)
+        if mode=="off":
+            page=re.sub(r'<a data-target="aiSec"[^>]*>.*?</a>','',page)
         if view!="custom":
             page=page.replace('class="mode-tab-btn active" id="btnCustom" data-theme="custom" href="./" aria-current="page"','class="mode-tab-btn" id="btnCustom" data-theme="custom" href="./"')
             page=page.replace('class="mode-tab-btn" id="'+{"cross":"btnCross","import":"btnImport","federation":"btnFederation"}[view]+'"','class="mode-tab-btn active" aria-current="page" id="'+{"cross":"btnCross","import":"btnImport","federation":"btnFederation"}[view]+'"',1)

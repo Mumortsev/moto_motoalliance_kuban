@@ -1402,3 +1402,8 @@ header{position:sticky;top:0}
 #workshopTop,#servicesSec,#aiSec,#projectsSec,#calcSec,#importSec,#importCountries,#importTypes,#importSteps,#importRebuild,#importSec .import-form,#importFaq,#federationAbout,#federationAtlas,#trackTelemetryCard,#federationRules{scroll-margin-top:var(--nav-offset,172px)}
 @media(max-width:819px){header.nav-compact{gap:4px;padding-block:4px}.nav-compact .mode-toggle-bar{gap:2px;padding:2px}.nav-compact .mode-tab-btn{padding-block:5px;min-height:44px}.nav-compact .brand-logo{font-size:16px}.nav-compact .burger-btn{height:36px}}
 @media(max-height:460px) and (orientation:landscape){header{position:relative}}
+
+/* Static menu groups: never depend on JavaScript to create links. */
+.drawer-menu-group{display:flex;flex-direction:column;gap:9px}
+.drawer-menu-group[hidden],.drawer-menu-group a[hidden]{display:none!important}
+#drawerAction{display:flex;justify-content:center;align-items:center;width:100%;text-align:center;box-sizing:border-box}
