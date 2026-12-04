@@ -82,3 +82,16 @@ Selected eight locations associated with official competitions. This is not an e
 Esri imagery dates and commercial-use permission still require confirmation.
 
 External navigation links now open Yandex Maps for each supplied point, in satellite mode where supported. Embedded imagery remains Esri/Leaflet; no Yandex API credentials or tile integration have been configured.
+
+## Public card format
+
+All eight venues now use discipline, documented competition and event date (explicitly marked as announcement where results are not confirmed). Geometry and coordinate provenance are retained under the expandable sources section. Technical measurements are not used in the public card; previous Orlyonok figures are preserved in company.json. Additional reporting on Krasnodar's 580 m track and up-to-5 m elevation difference: https://freemedia.io/2019/10/motokross . This is a historical specification, not a new survey.
+
+- ВДЦ «Орлёнок»: Чемпионат России; 9–10 мая 2026. https://motocross.rgpmx.ru/news/40
+- Краснодар · Фурманова: Кубок России; 18–19 апреля 2025. https://www.mfr.ru/news/Motocross-3-round-of-Cup25/
+- Крымск · Скала: Чемпионат и первенство края; 24–25 октября 2026 (анонс). https://kubantv.ru/sport/cempionat-krasnodarskogo-kraia-po-motokrossu-proidet-v-krymske
+- Темрюк · Миска: Чемпионат и первенство края; 14–15 сентября 2024. https://kubantv.ru/sport/masstabnyi-motokross-startoval-v-temriuke
+- Геленджик · 100% ENDURO: 100% ENDURO — чемпионат края; 5–10 мая 2026. https://100enduro.ru/rezultaty
+- Небуг · Nebugzberg: Чемпионат и первенство края; 18 апреля 2026. https://yandex.ru/navi/-/CHB6nGyE
+- Горячий Ключ · Золотая гора: Чемпионат и первенство края; 31 мая 2025. https://enduro-club.ru/690
+- Армавир · Арманьяк: Чемпионат и первенство края; 26–27 сентября 2026 (анонс). https://endurokk.wfolio.pro/

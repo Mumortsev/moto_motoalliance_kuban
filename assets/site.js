@@ -274,7 +274,7 @@
       const track=earthTracksData[idx];if(!track)return;
       activeTrackIndex=idx;
       document.querySelectorAll('.track-pill-btn').forEach((b,i)=>{b.classList.toggle('active',i===idx);b.setAttribute('aria-pressed',String(i===idx))});
-      for(const [id,key] of [['earthHudLabel','hud'],['trackNameOut','name'],['trackDescOut','desc'],['trackLenOut','len'],['trackAltOut','alt'],['trackSoilOut','soil'],['trackEvidenceStatus','status']])document.getElementById(id).textContent=track[key];
+      for(const [id,key] of [['earthHudLabel','hud'],['trackNameOut','name'],['trackDescOut','desc'],['trackKindOut','kind'],['trackEventOut','event'],['trackEventDateOut','eventDate'],['trackEvidenceStatus','status']])document.getElementById(id).textContent=track[key];
       const verified=trackHasLocation(track),earthLink=document.getElementById('yandexMapsLink');
       document.getElementById('trackCoordsOut').textContent=verified?(track.pointType||'Точка из источника')+': '+track.lat.toFixed(6)+', '+track.lng.toFixed(6):'Координаты уточняются';
       earthLink.hidden=!verified;if(verified)earthLink.href=track.yandexUrl;else earthLink.removeAttribute('href');

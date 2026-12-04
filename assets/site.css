@@ -1438,3 +1438,13 @@ body.track-map-open{overflow:hidden}
 .fed-trust-num,.fed-trust-link{font-family:var(--font-cond);font-size:12px;color:var(--gold);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .fed-trust-link{margin-top:auto;padding-top:10px;border-top:1px solid var(--border-steel)}
 @media(max-width:640px){.fed-trust-grid{grid-template-columns:1fr}.fed-trust-card{padding:14px}}
+
+/* One complete competition facts format across all atlas venues. */
+.track-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-top:1px solid var(--border-steel);padding-top:12px;margin:12px 0 16px}
+.track-facts>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.track-facts span{font-size:10px;color:var(--text-muted);text-transform:uppercase;line-height:1.35}
+.track-facts strong{font-size:13px;color:#fff;line-height:1.4;overflow-wrap:anywhere}
+.track-facts>div:last-child strong{color:var(--gold)}
+.track-evidence{border-top:1px solid var(--border-steel);padding-top:12px;font-size:12px;line-height:1.5}
+.track-evidence summary{cursor:pointer;color:var(--gold);padding:4px 0}
+@media(max-width:480px){.track-facts{grid-template-columns:1fr 1fr;gap:12px}.track-facts>div:last-child{grid-column:1/-1}}
