@@ -167,17 +167,6 @@
       </div>
     </section>
 
-    <!-- ПЛАШКА ПЕРЕХОДА НА СТРАНИЦУ ФЕДЕРАЦИИ -->
-    <div class="chamfer-box fed-banner-card reveal-up">
-      <div>
-        <h4>Спортивная база Федерации Мотоспорта КК</h4>
-        <p>Спутниковый атлас трасс («Орлёнок», «Белая Стрела», «Маркотх»), регламент техкомиссии МФР и подготовка пилотов.</p>
-      </div>
-      <button class="action-btn btn-gold" onclick="showFederationView()">
-        Открыть страницу Федерации и Спутник Земли ❯
-      </button>
-    </div>
-
     <!-- 02 / УСЛУГИ ЦЕХА -->
     <section class="section" id="servicesSec">
       <div class="section-head reveal-up">
@@ -355,14 +344,13 @@
       <div class="import-bottom">
         <div class="chamfer-box import-compare reveal-up">
           <div class="sc-num">REBUILD LAB // СРАВНЕНИЕ СОСТОЯНИЯ</div>
-          <div class="import-compare-frame" id="importCompare">
+          <div class="import-compare-frame" id="importCompare" role="slider" tabindex="0" aria-label="Сравнение мотоцикла до и после" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="До: 50%, после: 50%" aria-orientation="horizontal">
             <img src="images/harley_breakout_after.jpg" alt="Иллюстрация мотоцикла после переделки" loading="lazy">
             <img class="import-before" src="images/harley_breakout_before.jpg" alt="Иллюстрация мотоцикла до переделки" loading="lazy">
             <span class="import-image-tag">ДО</span><span class="import-image-tag">ПОСЛЕ</span>
             <div class="import-divider" aria-hidden="true"></div>
           </div>
-          <label class="import-field" for="importRange">Передвиньте ползунок для сравнения</label>
-          <input id="importRange" class="import-range" type="range" min="0" max="100" value="50" aria-label="Доля фотографии до переделки">
+          <p class="import-compare-hint">Проведите пальцем или мышью по фотографии ← →</p>
           <p class="import-note">Иллюстрация формата «до / после» из материалов сайта. Не подтверждённый кейс привоза с аукциона.</p>
           <p class="import-note" style="margin-top:10px">Подбираем решение под состояние мотоцикла: восстановление, ремонт, тюнинг или создание индивидуального кастом-проекта. Объём и стоимость работ согласуются после оценки.</p>
         </div>
@@ -477,13 +465,10 @@
         <div class="earth-elevation-panel">
           <div>
             <div style="font-size:9px; color:var(--gold); font-family:var(--font-cond); text-transform:uppercase;">
-              РЕЛЬЕФ ТРАССЫ // СХЕМАТИЧЕСКИЙ ПРОФИЛЬ
+              ПЕРЕПАД ВЫСОТ
             </div>
             <strong id="trackAltOverlay" style="font-size:12px; color:#fff;">Перепад: 40 м</strong>
           </div>
-          <svg class="elevation-sparkline-svg" viewBox="0 0 160 30" preserveAspectRatio="none">
-            <path id="elevationSparkline" d="M 0,22 Q 30,5 60,18 T 120,8 T 160,25" fill="none" stroke="#f0be5d" stroke-width="2" />
-          </svg>
           <div style="font-size:9px; color:var(--text-muted); font-family:var(--font-cond); text-align:right;">
             AZIMUTH: <span style="color:#fff;">035° N</span><br>GPS SATELLITES: <span style="color:#10b981;">18 LOCK</span>
           </div>

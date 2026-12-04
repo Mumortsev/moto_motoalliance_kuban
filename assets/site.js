@@ -125,14 +125,6 @@
       }, 120);
     }
 
-    // Профили высот для SVG-спарклайна (перепад трассы)
-    const trackSparklines = [
-      "M 0,10 Q 30,26 65,12 T 110,28 T 160,16", // 0: Орлёнок (каскад столов)
-      "M 0,22 Q 35,10 70,24 T 120,12 T 160,18", // 1: Белая Стрела (ритм)
-      "M 0,24 Q 45,28 90,16 T 130,22 T 160,20", // 2: Чембурка (песок)
-      "M 0,28 Q 50,20 90,12 T 130,6 T 160,2"    // 3: Маркотх (скальный подъем)
-    ];
-
     // Зум к конкретной трассе + анимация сонара
     function zoomToTrack(idx) {
       const data = earthTracksData[idx];
@@ -151,10 +143,6 @@
       // Обновляем тактическую плашку перепада высот
       const altOverlay = document.getElementById('trackAltOverlay');
       if (altOverlay) altOverlay.innerText = `Перепад: ${data.alt}`;
-      const sparkline = document.getElementById('elevationSparkline');
-      if (sparkline && trackSparklines[idx]) {
-        sparkline.setAttribute('d', trackSparklines[idx]);
-      }
 
       if (typeof L !== 'undefined' && earthMap) {
         earthMap.flyTo([data.lat, data.lng], data.zoom, {
@@ -809,9 +797,33 @@
     window.addEventListener('hashchange',syncMotoImportRoute);window.addEventListener('popstate',syncMotoImportRoute);
 
     (function initMotoImport() {
-      const range = document.getElementById('importRange');
       const frame = document.getElementById('importCompare');
-      range.addEventListener('input', () => frame.style.setProperty('--import-split', range.value + '%'));
+      let split=50, pointer=null;
+      function setSplit(value){
+        split=Math.max(0,Math.min(100,value));
+        frame.style.setProperty('--import-split',split+'%');
+        frame.setAttribute('aria-valuenow',String(Math.round(split)));
+        frame.setAttribute('aria-valuetext','До: '+Math.round(split)+'%, после: '+(100-Math.round(split))+'%');
+      }
+      function moveSplit(event){
+        const rect=frame.getBoundingClientRect();
+        if(rect.width>0)setSplit((event.clientX-rect.left)/rect.width*100);
+      }
+      frame.addEventListener('pointerdown',event=>{
+        if(!event.isPrimary||event.button!==0||pointer!==null)return;
+        pointer=event.pointerId;frame.setPointerCapture(pointer);
+        if(event.pointerType==='mouse')frame.focus({preventScroll:true});
+        moveSplit(event);
+      });
+      frame.addEventListener('pointermove',event=>{if(pointer===event.pointerId)moveSplit(event)});
+      for(const type of ['pointerup','pointercancel','lostpointercapture']){
+        frame.addEventListener(type,event=>{if(pointer===event.pointerId)pointer=null});
+      }
+      frame.addEventListener('keydown',event=>{
+        const values={ArrowLeft:split-5,ArrowDown:split-5,ArrowRight:split+5,ArrowUp:split+5,Home:0,End:100};
+        if(event.key in values){event.preventDefault();setSplit(values[event.key])}
+      });
+      setSplit(50);
       const form = document.getElementById('importRequest');
       const draft = document.getElementById('importDraft');
       const result = document.getElementById('importResult');
