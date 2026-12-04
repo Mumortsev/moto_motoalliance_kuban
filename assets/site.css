@@ -1422,3 +1422,8 @@ header{position:sticky;top:0}
 #trackMapPanel.track-expanded{position:fixed;inset:0;z-index:3000;border-radius:0;clip-path:none;transform:none;padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom));background:#090b10;overflow:auto;box-sizing:border-box}
 #trackMapPanel.track-expanded #earthMap{height:auto;min-height:180px;flex:1 1 auto}
 body.track-map-open{overflow:hidden}
+
+/* Equal atlas card heights and readable long location names. */
+.track-pill-btn{min-width:0;height:100%;overflow-wrap:anywhere;white-space:normal}
+.track-pill-btn strong,.track-pill-btn span{display:block;white-space:normal;overflow-wrap:anywhere}
+#trackCoordsOut{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}

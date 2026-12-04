@@ -248,8 +248,8 @@
         trackGeometryLayer=L.polyline(geometry,{color:'#f0be5d',weight:4,opacity:.95}).addTo(earthMap);
         earthMap.fitBounds(trackGeometryLayer.getBounds(),{padding:[24,24],maxZoom:19,animate:!reducedMotion()});
       }else{
-        earthMap.setView([track.lat,track.lng],track.zoom||17,{animate:false});
-        activeTrackMarker=L.circleMarker([track.lat,track.lng],{radius:5,color:'#f0be5d',fillOpacity:.8,weight:2}).addTo(earthMap).bindTooltip('Точка из источника, не старт/финиш');
+        earthMap.setView([track.lat,track.lng],track.zoom||16,{animate:false});
+        activeTrackMarker=L.circleMarker([track.lat,track.lng],{radius:4,color:'#f0be5d',fillOpacity:.65,weight:2}).addTo(earthMap).bindTooltip(track.pointType||'Точка из источника');
       }
     }
     function initEarthMapIfNeeded(){
@@ -261,10 +261,10 @@
         return;
       }
       if(!earthMap){
-        earthMap=L.map('earthMap',{zoomControl:true,attributionControl:true,scrollWheelZoom:false,maxZoom:20}).setView([track.lat,track.lng],track.zoom||17);
+        earthMap=L.map('earthMap',{zoomControl:true,attributionControl:true,scrollWheelZoom:false,maxZoom:20}).setView([track.lat,track.lng],track.zoom||16);
         trackImageryLayer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:20,attribution:'Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community'}).addTo(earthMap);
         trackImageryLayer.on('tileerror',()=>{if(trackHasLocation(earthTracksData[activeTrackIndex]))mapMessage('Часть спутниковых снимков недоступна. Попробуйте Google Earth.')});
-        trackImageryLayer.on('load',()=>{if(trackHasLocation(earthTracksData[activeTrackIndex]))mapMessage('Архивный спутниковый слой Esri • дата съёмки не установлена. '+(verifiedGeometry(earthTracksData[activeTrackIndex])?'Контур из проверенного источника.':'Контур трассы не подтверждён.'))});
+        trackImageryLayer.on('load',()=>{if(trackHasLocation(earthTracksData[activeTrackIndex]))mapMessage('Архивный спутниковый слой Esri • дата съёмки не установлена. '+(verifiedGeometry(earthTracksData[activeTrackIndex])?'Контур из проверенного источника.':'Границы трассы или полный маршрут не подтверждены.'))});
         trackLabelsLayer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:20,attribution:'Labels © Esri and contributors'});
         if(trackLabelsEnabled)trackLabelsLayer.addTo(earthMap);
       }
@@ -276,6 +276,7 @@
       document.querySelectorAll('.track-pill-btn').forEach((b,i)=>{b.classList.toggle('active',i===idx);b.setAttribute('aria-pressed',String(i===idx))});
       for(const [id,key] of [['earthHudLabel','hud'],['trackNameOut','name'],['trackDescOut','desc'],['trackLenOut','len'],['trackAltOut','alt'],['trackSoilOut','soil'],['trackEvidenceStatus','status']])document.getElementById(id).textContent=track[key];
       const verified=trackHasLocation(track),earthLink=document.getElementById('googleEarthLink');
+      document.getElementById('trackCoordsOut').textContent=verified?(track.pointType||'Точка из источника')+': '+track.lat.toFixed(6)+', '+track.lng.toFixed(6):'Координаты уточняются';
       earthLink.hidden=!verified;if(verified)earthLink.href=track.earthUrl;else earthLink.removeAttribute('href');
       document.getElementById('trackSources').replaceChildren(...track.sources.map(source=>{const a=document.createElement('a');a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=source.label+' ↗';return a}));
       document.getElementById('earthMap').hidden=!verified;
@@ -283,7 +284,7 @@
       const placeholder=document.getElementById('trackMapUnavailable');
       placeholder.hidden=verified;placeholder.textContent=verified?'':track.status+'. Чтобы не показывать чужую территорию, спутниковая карта для этого объекта пока отключена.';
       if(!verified){clearTrackGeometry();if(trackMapPanel.classList.contains('track-expanded'))setTrackExpanded(false);mapMessage('Для отображения нужны подтверждённые координаты или геопривязанный GPS-трек.');return}
-      mapMessage('Архивный спутниковый слой Esri • контур трассы не подтверждён.');
+      mapMessage('Архивный спутниковый слой Esri • границы трассы или полный маршрут не подтверждены.');
       if(activeView==='federation'){if(earthMap)requestAnimationFrame(focusTrack);else ensureMapLibrary().then(initEarthMapIfNeeded)}
     }
     document.getElementById('trackReset').addEventListener('click',focusTrack);

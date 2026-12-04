@@ -428,28 +428,20 @@
         <div class="section-kicker">СПУТНИКОВЫЙ АТЛАС ТРАСС</div>
         <h2 class="section-title">СПУТНИКОВЫЙ <em>АТЛАС ТРАСС КУБАНИ</em></h2>
         <p style="font-size:12px; color:var(--text-muted);">
-          Выберите трассу. Спутниковая карта показывает подтверждённое местоположение. Снимки архивные, не в реальном времени; точные контуры отображаются только при наличии проверенных геоданных.
+          Площадки официальных соревнований по мотокроссу и эндуро (2024–2026). Выберите объект для просмотра архивного спутникового слоя. Для эндуро показано опубликованное место конкретного этапа, а не весь маршрут. Реестр дополняется по мере проверки.
         </p>
       </div>
 
-      <!-- Кнопки выбора трасс -->
+      <!-- Площадки соревнований, не полный реестр Федерации -->
       <div class="track-pills-row">
-        <button class="track-pill-btn active" id="pill0" onclick="zoomToTrack(0)">
-          <strong>01. ВДЦ «Орлёнок»</strong>
-          <span>Координаты подтверждены ❯</span>
-        </button>
-        <button class="track-pill-btn" id="pill1" onclick="zoomToTrack(1)">
-          <strong>02. «Белая Стрела»</strong>
-          <span>Требует проверки ❯</span>
-        </button>
-        <button class="track-pill-btn" id="pill2" onclick="zoomToTrack(2)">
-          <strong>03. «Чембурка»</strong>
-          <span>Требует проверки ❯</span>
-        </button>
-        <button class="track-pill-btn" id="pill3" onclick="zoomToTrack(3)">
-          <strong>04. «Хребет Маркотх»</strong>
-          <span>Нужен GPS-трек ❯</span>
-        </button>
+        <button type="button" class="track-pill-btn active" id="pill0" onclick="zoomToTrack(0)" aria-pressed="true"><strong>01. ВДЦ «Орлёнок»</strong><span>Мотокросс · Спутник доступен ❯</span></button>
+        <button type="button" class="track-pill-btn" id="pill1" onclick="zoomToTrack(1)" aria-pressed="false"><strong>02. Краснодар · Фурманова</strong><span>Мотокросс · Спутник доступен ❯</span></button>
+        <button type="button" class="track-pill-btn" id="pill2" onclick="zoomToTrack(2)" aria-pressed="false"><strong>03. Крымск · Скала</strong><span>Мотокросс · Координаты уточняются ❯</span></button>
+        <button type="button" class="track-pill-btn" id="pill3" onclick="zoomToTrack(3)" aria-pressed="false"><strong>04. Темрюк · Миска</strong><span>Мотокросс · Координаты уточняются ❯</span></button>
+        <button type="button" class="track-pill-btn" id="pill4" onclick="zoomToTrack(4)" aria-pressed="false"><strong>05. Геленджик · 100% ENDURO</strong><span>Эндуро · Спутник доступен ❯</span></button>
+        <button type="button" class="track-pill-btn" id="pill5" onclick="zoomToTrack(5)" aria-pressed="false"><strong>06. Небуг · Nebugzberg</strong><span>Эндуро · Координаты уточняются ❯</span></button>
+        <button type="button" class="track-pill-btn" id="pill6" onclick="zoomToTrack(6)" aria-pressed="false"><strong>07. Горячий Ключ · Золотая гора</strong><span>Эндуро · Спутник доступен ❯</span></button>
+        <button type="button" class="track-pill-btn" id="pill7" onclick="zoomToTrack(7)" aria-pressed="false"><strong>08. Армавир · Арманьяк</strong><span>Эндуро · Спутник доступен ❯</span></button>
       </div>
 
       <!-- Контейнер спутниковой карты с тактическим HUD -->
@@ -463,7 +455,7 @@
 
         <div class="earth-hud-top">
           <div class="earth-badge" id="earthHudLabel">ОРЛЁНОК / СПУТНИКОВЫЙ ВИД</div>
-          <a class="earth-action-direct" id="googleEarthLink" href="https://earth.google.com/web/@44.26446388888889,38.81816944444445,0a,800d,35y,0h,0t,0r" target="_blank" rel="noopener">
+          <a class="earth-action-direct" id="googleEarthLink" href="https://earth.google.com/web/@44.26446388888889,38.81816944444445,0a,1500d,35y,0h,0t,0r" target="_blank" rel="noopener">
             Google Earth ↗
           </a>
         </div>
@@ -484,14 +476,15 @@
           Мотокроссовая трасса ВДЦ «Орлёнок»
         </h3>
         <p style="font-size:12px; color:var(--text-muted); margin:6px 0 12px;" id="trackDescOut">
-          Туапсинский район, ВДЦ «Орлёнок». Здесь проводились этапы MXGP. Организатор RGP MX опубликовал параметры трассы 8 мая 2026 года. Координаты места взяты из справочника MXGP 2020; актуальный контур гоночного полотна не подтверждён.
+          Мотокроссовый комплекс ВДЦ «Орлёнок», Новомихайловский. Координаты гоночного комплекса приведены в MXGP Guide. В календаре МФР есть результаты соревнований 9–10 мая 2026 года. Геопривязанный контур не установлен.
         </p>
         <div class="stand-specs-row" style="border-top:1px solid var(--border-steel); padding-top:10px;">
           <div><span style="font-size:9px; color:var(--text-muted); text-transform:uppercase;">Длина полотна</span><strong id="trackLenOut" style="font-size:13px; color:#fff;">1 850 м</strong></div>
           <div><span style="font-size:9px; color:var(--text-muted); text-transform:uppercase;">Перепад высот</span><strong id="trackAltOut" style="font-size:13px; color:#fff;">12 м</strong></div>
           <div><span style="font-size:9px; color:var(--text-muted); text-transform:uppercase;">Тип покрытия</span><strong id="trackSoilOut" style="font-size:13px; color:var(--gold);">Глиняная почва</strong></div>
         </div>
-        <p class="track-map-status" id="trackEvidenceStatus">Местоположение подтверждено • контур не подтверждён</p>
+        <p class="track-map-status" id="trackEvidenceStatus">Точка мотокомплекса из MXGP Guide; контур не подтверждён</p>
+        <p class="track-map-status" id="trackCoordsOut">Мотокомплекс: 44.264464, 38.818169</p>
         <div class="track-sources" id="trackSources">
           <a href="https://offroadcracks.com/wp-content/uploads/2020/02/YOU-20-12840_MXGP_Official-guide_LD.pdf#page=96" target="_blank" rel="noopener noreferrer">MXGP Guide 2020 — координаты ↗</a>
           <a href="https://rgpmx.ru/news/39" target="_blank" rel="noopener noreferrer">RGP MX — параметры трассы ↗</a>
