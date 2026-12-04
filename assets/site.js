@@ -22,6 +22,7 @@
     let selectedSubclassName = 'Круизер / Софтейл';
     let earthMap = null;
     let activeTrackMarker = null;
+    let activeTrackIndex = 0;
 
     // Управление меню-бургером
     function toggleMenu(open) {
@@ -82,7 +83,7 @@
           const m = document.getElementById('earthMap');
           if (m) {
             m.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#8e97a8;font-family:var(--font-cond);text-align:center;padding:24px;line-height:1.6;">'
-              + 'СПУТНИКОВЫЙ ТЕРМИНАЛ ОРБИТЫ КУБАНИ<br><span style="color:#f0be5d;font-size:11px;">(Подключите интернет для загрузки космоснимков ArcGIS World Imagery)</span></div>';
+              + 'КАРТА ВРЕМЕННО НЕДОСТУПНА<br><span style="color:#f0be5d;font-size:11px;">Сведения о выбранной трассе остаются доступны. Можно открыть Google Earth по ссылке выше.</span></div>';
           }
           return;
         }
@@ -90,18 +91,18 @@
         if (!earthMap) {
           earthMap = L.map('earthMap', {
             zoomControl: false,
-            attributionControl: false
+            attributionControl: true
           }).setView([earthTracksData[0].lat, earthTracksData[0].lng], earthTracksData[0].zoom);
 
           L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-            maxZoom: 18
+            maxZoom: 18, attribution: 'Imagery &copy; Esri and contributors'
           }).addTo(earthMap);
 
           L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
-            maxZoom: 18
+            maxZoom: 18, attribution: 'Labels &copy; Esri and contributors'
           }).addTo(earthMap);
 
-          zoomToTrack(0);
+          zoomToTrack(activeTrackIndex);
         } else {
           earthMap.invalidateSize();
         }
@@ -119,6 +120,8 @@
     // Зум к конкретной трассе + анимация сонара
     function zoomToTrack(idx) {
       const data = earthTracksData[idx];
+      if(!data)return;
+      activeTrackIndex=idx;
       document.querySelectorAll('.track-pill-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
 
       document.getElementById('earthHudLabel').innerText = data.hud;
@@ -139,7 +142,7 @@
 
       if (typeof L !== 'undefined' && earthMap) {
         earthMap.flyTo([data.lat, data.lng], data.zoom, {
-          duration: 1.8,
+          duration: reducedMotion()?0.01:1.8,
           easeLinearity: 0.25
         });
 
@@ -432,7 +435,7 @@
         button.disabled = false;
         button.textContent = 'Разобрать ещё';
         badge.textContent = 'AI-инженер · Демо';
-        status.textContent = 'Техкарта готова. Можно изменить запрос или перенести работы в смету.';
+        status.textContent = 'Демонстрационная карточка готова. Состав работ уточняет специалист.';
         demoTimers = [];
       }, interval * steps.length));
     }

@@ -21,6 +21,9 @@ class Tests(unittest.TestCase):
     def test_disabled_defaults(self):
         with patch.dict("os.environ",{},clear=True):
             self.assertFalse(server.ai_ready());self.assertFalse(server.leads_ready())
+    def test_ai_off_overrides_key(self):
+        with patch.dict("os.environ",{"AI_ENABLED":"true","AI_MODE":"off","DEEPINFRA_API_KEY":"test","CONTENT_APPROVED":"true","PUBLIC_ORIGIN":"https://example.invalid"},clear=True):
+            self.assertFalse(server.ai_ready())
     def test_rate(self):
         for _ in range(4):self.assertTrue(server.rate_allowed("unit","test",4))
         self.assertFalse(server.rate_allowed("unit","test",4))

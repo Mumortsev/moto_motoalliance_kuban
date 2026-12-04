@@ -20,7 +20,10 @@ MAX_RATE_KEYS = 4096
 def flag(name):
     return os.getenv(name, "").lower() in ("1","true","yes")
 def ai_ready():
-    return flag("AI_ENABLED") and bool(os.getenv("DEEPINFRA_API_KEY"))
+    try: approved=catalog().get("approved") is True
+    except Exception: approved=False
+    key=os.getenv("DEEPINFRA_API_KEY","").strip()
+    return os.getenv("AI_MODE","demo")=="online" and flag("AI_ENABLED") and flag("CONTENT_APPROVED") and approved and bool(os.getenv("PUBLIC_ORIGIN")) and bool(key) and key!="your_deepinfra_api_key_here"
 def catalog():
     return json.loads((Path(__file__).parent/"content/company.json").read_text())
 def leads_ready():
@@ -131,6 +134,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control",cache);self.send_header("X-Content-Type-Options","nosniff")
         self.send_header("Referrer-Policy","strict-origin-when-cross-origin");self.send_header("X-Frame-Options","DENY")
         self.send_header("Permissions-Policy","camera=(), microphone=(), geolocation=()")
+        self.send_header("Content-Security-Policy","default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; img-src 'self' data: https://server.arcgisonline.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'")
         self.end_headers()
     def json_response(self,status,data):
         body=json.dumps(data,ensure_ascii=False).encode()

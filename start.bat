@@ -1,29 +1,26 @@
 @echo off
 chcp 65001 > nul
-title МОТО-АЛЬЯНС КУБАНЬ — ИИ Сервер
-
-echo ========================================================
-echo   Запуск локального сервера МОТО-АЛЬЯНС КУБАНЬ
-echo   (DeepInfra / DeepSeek V3/v4.1 с кэшированием)
-echo ========================================================
-
-:: Проверяем наличие py
+cd /d "%~dp0"
+set PORT=8080
 where py >nul 2>nul
 if %errorlevel% equ 0 (
-    start http://localhost:8000
-    py "%~dp0server.py"
+    py build_site.py
+    if errorlevel 1 goto failed
+    start http://localhost:8080
+    py server.py
     goto end
 )
-
-:: Проверяем команду python
 where python >nul 2>nul
 if %errorlevel% equ 0 (
-    start http://localhost:8000
-    python "%~dp0server.py"
+    python build_site.py
+    if errorlevel 1 goto failed
+    start http://localhost:8080
+    python server.py
     goto end
 )
-
-echo Ошибка: Python не найден в системе. Установите Python 3.
+echo Python не найден. Установите Python 3.11+.
+goto failed
+:failed
+echo Ошибка запуска. Проверьте README.md.
 pause
-
 :end

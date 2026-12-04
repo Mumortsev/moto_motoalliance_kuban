@@ -96,6 +96,22 @@ with sync_playwright() as p:
             handle.focus();page.keyboard.press("End")
             expect(handle.get_attribute("aria-valuenow")=="100")
     check("12 gallery tabs and keyboard slider",gallery)
+    def ai_presets():
+        page.goto(url+"?demo=1")
+        count=0
+        for div in ("custom","cross"):
+            page.evaluate("d=>switchDivision(d)",div)
+            for mode in (1,2,3):
+                page.evaluate("i=>selectAiMode(i)",mode)
+                chips=page.locator(".symptom-item")
+                for i in range(chips.count()):
+                    chips.nth(i).evaluate("e=>e.click()")
+                    page.wait_for_function("document.getElementById('aiResultCard').getAttribute('aria-busy')==='false'")
+                    expect("Демо" in page.locator("#aiModelBadge").inner_text())
+                    expect("Сценарий по запросу" in page.locator("#aiResDesc").inner_text())
+                    count+=1
+        expect(count==24)
+    check("24 demo AI scenarios",ai_presets)
     def tracks():
         page.evaluate("showFederationView()")
         names=[]

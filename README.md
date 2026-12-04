@@ -1,29 +1,26 @@
 # МОТО-АЛЬЯНС КУБАНЬ
+Текущая ветка quality-improvement — техническая подготовка без замены утверждённого визуального стиля. Main сохранён. Не публиковать как готовый коммерческий сайт, пока заказчик не подтвердит материалы и контакты.
 
-Проект развёрнут из `motosite-code.zip`. Предыдущий HTML заменён `index.html` из архива; изображения находятся в `images/`. Исходный архив сохранён.
-
-## GitHub Pages — статическая демонстрация
-
-В Settings → Pages выберите Source: GitHub Actions. Затем запустите workflow **Deploy Moto Alliance demo to GitHub Pages** из Actions. Ожидаемый URL: https://mumortsev.github.io/motosite/
-
-Workflow публикует только `index.html`, `images/` и `.nojekyll`. Сервер, архив и настройки окружения в публичную сборку не входят. В приватном репозитории доступность Pages зависит от тарифа GitHub.
-
-На Pages доступны интерфейс, готовые диагностические карточки, калькулятор и карта при доступности внешних сервисов. Модуль AI-инженера работает как сценарная демонстрация без запросов к серверу: три этапа обработки, подбор готовых ответов по симптомам и переключение между дефектовкой, тюнингом и ТО. Ответы и ориентиры цен явно обозначены как примеры. Реальная генерация DeepInfra остаётся доступна только при запуске Python-сервера с ключом.
-
-Локальный просмотр этой же демоверсии:
-
+## Локальный запуск
 ```sh
-python -m http.server 8080
-```
-
-Откройте http://localhost:8080/?demo=1
-
-## Python-сервер / Amvera
-
-В архиве сохранены `server.py`, `Dockerfile`, `amvera.yml`, `system_prompt.txt` и `start.bat`. Для реального ИИ-разбора задайте `DEEPINFRA_API_KEY` в окружении сервера, при необходимости `DEEPINFRA_MODEL` и `PORT`. Не помещайте действующие ключи в Git или публичные файлы. `.env.example` содержит только шаблон.
-
-```sh
+python -m pip install -r requirements-build.txt
+python build_site.py
 PORT=8080 python server.py
 ```
+Открыть http://localhost:8080/. Для статического предпросмотра: python -m http.server 8080 --directory _site; открыть /?demo=1.
+Windows: start.bat. Перед первым запуском установите зависимости.
 
-Откройте http://localhost:8080/ без параметра `demo`. Вызов DeepInfra требует действительного ключа и доступа к API; публикация на Pages его не подключает.
+## Контент, сборка и конфигурация
+content/company.json — источник демонстрационных данных каталога, проектов и трасс. assets/site.css, assets/site.js — стили и логика. build_site.py создаёт _site, оптимизирует изображения, генерирует маршруты и SEO. .env.example описывает переменные окружения; сервер не загружает .env автоматически, установите переменные в среде запуска/панели хостинга. Не размещайте ключи в Git.
+
+GitHub Pages публикует только статический _site из main. Деморежим noindex; ни заявки, ни платный ИИ на Pages не работают. Ссылки /import/, /federation/, /cross-enduro/ относительны корню сайта. Для коммерческой версии настройте собственный домен, реальный контент, PUBLIC_URL, PUBLIC_ORIGIN и SMTP. AI_MODE=off полностью отключает модуль при AI_ENABLED=false; online требует согласования и реального API. См. QUALITY.md.
+
+## Проверки
+```sh
+node --check assets/site.js
+python -m unittest discover -s tests -p 'test_*.py'
+python -m pip install playwright
+playwright install chromium
+python tests/browser_check.py
+```
+Автоматические проверки запускаются в GitHub Actions. Внешние карты, реальная отправка SMTP и вызовы платного ИИ требуют отдельной проверки. 

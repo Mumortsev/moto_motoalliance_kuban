@@ -6,3 +6,6 @@ __pycache__/
 references/
 .DS_Store
 Thumbs.db
+_site/
+tests/results.json
+tests/screenshots/
