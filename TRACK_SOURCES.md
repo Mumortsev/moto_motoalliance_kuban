@@ -1,6 +1,6 @@
 # Atlas source register — 2026-12-04
 
-Selected eight locations associated with official competitions. This is not an exhaustive federation register. Five sourced points; three unknown coordinates. Enduro points refer to specific events, not verified courses. Armavir is an announced venue without a separately verified result. No geometry has been invented. Default zoom 16 is a UI choice for a broader overview, not a measured track boundary. Source details:
+Selected eight locations associated with official competitions. This is not an exhaustive federation register. Six mapped points (five previously sourced, one supplied by the user); two unknown coordinates. Enduro points refer to specific events, not verified courses. Armavir is an announced venue without a separately verified result. No geometry has been invented. Default zoom 16 is a UI choice for a broader overview, not a measured track boundary. Source details:
 
 ## Мотокроссовая трасса ВДЦ «Орлёнок»
 Мотокроссовый комплекс ВДЦ «Орлёнок», Новомихайловский. Координаты гоночного комплекса приведены в MXGP Guide. В календаре МФР есть результаты соревнований 9–10 мая 2026 года. Геопривязанный контур не установлен.
@@ -51,10 +51,10 @@ No numerical track coordinates confirmed.
 - [Краевой чемпионат — этап «Енотка»](https://endurokk.wfolio.pro/1-etap-gelendzhik-15-marta)
 
 ## Небуг — Nebugzberg
-18 апреля 2026 года — второй этап чемпионата и первенства края по эндуро. Результаты опубликованы. Ссылка на карту места соревнований найдена в анонсе, но числовые координаты не удалось проверить.
+18 апреля 2026 года — второй этап чемпионата и первенства края по эндуро. Результаты опубликованы. Координаты места предоставлены пользователем для атласа; независимая проверка точки и полного маршрута ещё не проведена.
 
-Этап подтверждён; координаты места не установлены
-No numerical track coordinates confirmed.
+Координаты предоставлены для атласа; полный маршрут не подтверждён
+44.185023, 39.016402 (supplied by the user; independent verification pending).
 
 - [Положение краевого чемпионата — организатор](https://endurokk.wfolio.pro/polozhenie-chempionata-i-pervenstva-krasnodarskogo-kraya-po-enudro)
 - [Календарь краевого чемпионата 2026](https://endurokk.wfolio.pro/)
