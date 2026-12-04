@@ -107,8 +107,10 @@ with sync_playwright() as p:
                 for i in range(chips.count()):
                     chips.nth(i).evaluate("e=>e.click()")
                     page.wait_for_function("document.getElementById('aiResultCard').getAttribute('aria-busy')==='false'")
-                    expect("Демо" in page.locator("#aiModelBadge").inner_text())
-                    expect("Сценарий по запросу" in page.locator("#aiResDesc").inner_text())
+                    badge=page.locator("#aiModelBadge").inner_text()
+                    desc=page.locator("#aiResDesc").inner_text()
+                    if "демо" not in badge.casefold() or "сценарий по запросу" not in desc.casefold():
+                        raise AssertionError(f"{div}/{mode}/{i}: {badge!r} {desc[:120]!r}")
                     count+=1
         expect(count==24)
     check("24 demo AI scenarios",ai_presets)
