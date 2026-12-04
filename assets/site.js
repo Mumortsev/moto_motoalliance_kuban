@@ -262,6 +262,8 @@
       }
       if(!earthMap){
         earthMap=L.map('earthMap',{zoomControl:true,attributionControl:true,scrollWheelZoom:false,maxZoom:20}).setView([track.lat,track.lng],track.zoom||16);
+        // Keep attribution to Leaflet and imagery providers, with a neutral text-only prefix.
+        earthMap.attributionControl.setPrefix('<a href="https://leafletjs.com/" title="Leaflet" target="_blank" rel="noopener noreferrer">Leaflet</a>');
         trackImageryLayer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:20,attribution:'Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community'}).addTo(earthMap);
         trackImageryLayer.on('tileerror',()=>{if(trackHasLocation(earthTracksData[activeTrackIndex]))mapMessage('Часть спутниковых снимков недоступна. Откройте Яндекс Карты.')});
         trackImageryLayer.on('load',()=>{if(trackHasLocation(earthTracksData[activeTrackIndex]))mapMessage('Архивный спутниковый слой Esri • дата съёмки не установлена. '+(verifiedGeometry(earthTracksData[activeTrackIndex])?'Контур из проверенного источника.':'Границы трассы или полный маршрут не подтверждены.'))});
