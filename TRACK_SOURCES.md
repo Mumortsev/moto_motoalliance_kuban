@@ -95,3 +95,5 @@ All eight venues now use discipline, documented competition and event date (expl
 - Небуг · Nebugzberg: Чемпионат и первенство края; 18 апреля 2026. https://yandex.ru/navi/-/CHB6nGyE
 - Горячий Ключ · Золотая гора: Чемпионат и первенство края; 31 мая 2025. https://enduro-club.ru/690
 - Армавир · Арманьяк: Чемпионат и первенство края; 26–27 сентября 2026 (анонс). https://endurokk.wfolio.pro/
+
+Public cards revised to evergreen facts: discipline, venue type, location. Historical competition and date evidence remains in the source register and data for audit only, not public card facts. No event calendar or future content maintenance is required.

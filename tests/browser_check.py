@@ -260,7 +260,7 @@ with sync_playwright() as p:
             expect(page.locator("#trackMapUnavailable").is_visible()!=has_location)
             expect(page.locator("#trackSources a").count()>=1)
             expect(page.locator("#pill"+str(i)).get_attribute("aria-pressed")=="true")
-            for field,key in [("trackKindOut","kind"),("trackEventOut","event"),("trackEventDateOut","eventDate")]:
+            for field,key in [("trackKindOut","kind"),("trackTypeOut","venueType"),("trackLocationOut","location")]:
                 value=page.locator("#"+field).inner_text()
                 expect(bool(value.strip()) and "Нет данных" not in value)
                 expect(value==page.evaluate("args=>earthTracksData[args[0]][args[1]]",[i,key]))
@@ -273,9 +273,9 @@ with sync_playwright() as p:
         expect(page.evaluate("earthTracksData.filter(trackHasLocation).every(t=>t.zoom===16&&t.pointType&&t.sources.length)"))
         page.locator("#pill0").evaluate("e=>e.click()")
         expect(page.locator("#trackKindOut").inner_text()=="Мотокросс")
-        expect(page.locator("#trackEventOut").inner_text()=="Чемпионат России")
-        expect(page.locator("#trackEventDateOut").inner_text()=="9–10 мая 2026")
-        expect(page.locator("#trackAltOut,#trackLenOut,#trackSoilOut").count()==0)
+        expect(page.locator("#trackTypeOut").inner_text()=="Мотокроссовый комплекс")
+        expect(page.locator("#trackLocationOut").inner_text()=="Новомихайловский, Туапсинский район")
+        expect(page.locator("#trackAltOut,#trackLenOut,#trackSoilOut,#trackEventOut,#trackEventDateOut").count()==0)
         page.locator("#trackFull").evaluate("e=>e.click()")
         expect(page.locator("#trackMapPanel").evaluate("e=>e.classList.contains('track-expanded')"))
         page.keyboard.press("Escape")
