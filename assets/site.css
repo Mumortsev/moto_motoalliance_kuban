@@ -1448,3 +1448,5 @@ body.track-map-open{overflow:hidden}
 .track-evidence{border-top:1px solid var(--border-steel);padding-top:12px;font-size:12px;line-height:1.5}
 .track-evidence summary{cursor:pointer;color:var(--gold);padding:4px 0}
 @media(max-width:480px){.track-facts{grid-template-columns:1fr 1fr;gap:12px}.track-facts>div:last-child{grid-column:1/-1}}
+
+.track-prep{border-top:1px solid var(--border-steel);padding:14px 0;display:grid;gap:8px}.track-prep p{font-size:13px;line-height:1.55;color:var(--text-muted);margin:0}.track-prep .action-btn{justify-self:start;white-space:normal;text-align:center;max-width:100%;font-size:12px;padding:10px 16px}.track-facts{align-items:start}

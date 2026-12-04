@@ -97,3 +97,15 @@ All eight venues now use discipline, documented competition and event date (expl
 - Армавир · Арманьяк: Чемпионат и первенство края; 26–27 сентября 2026 (анонс). https://endurokk.wfolio.pro/
 
 Public cards revised to evergreen facts: discipline, venue type, location. Historical competition and date evidence remains in the source register and data for audit only, not public card facts. No event calendar or future content maintenance is required.
+
+## Public sports and preparation cards
+Competition level describes documented past competitions, not a current certification or exhaustive highest level. Bike type is the discipline category. Preparation notes are general recommendations, not measured characteristics or mandatory technical rules. No dates or announcements in public cards. Armavir's occurrence is corroborated by the post-event BSE team report. The three user-supplied coordinates and exact courses remain independently unverified.
+
+- ВДЦ «Орлёнок»: Международный, Кроссовые мотоциклы; https://www.mxgp.com/news/mxgp-russia-confirmed-part-fim-motocross-world-championship-calendar-until-2023?page=4
+- Краснодар · Фурманова: Всероссийский, Кроссовые мотоциклы; https://www.mfr.ru/news/Motocross-3-round-of-Cup25/
+- Крымск · Скала: Всероссийский, Кроссовые мотоциклы; https://www.mfr.ru/news/itogi-iii-etapa-kubka-rossii-2024-goda-po-motokrossu/
+- Темрюк · Миска: Краевой, Кроссовые мотоциклы; https://www.csp1.ru/news?nid=313
+- Геленджик · 100% ENDURO: Краевой, Эндуро-мотоциклы; https://100enduro.ru/reglament
+- Небуг · Nebugzberg: Краевой, Эндуро-мотоциклы; https://enduro-club.ru/nebugzberg/2025
+- Горячий Ключ · Золотая гора: Краевой, Эндуро-мотоциклы; https://endurokk.wfolio.pro/3-etap-s-zolotayagora-31-maya
+- Армавир · Арманьяк: Краевой, Эндуро-мотоциклы; https://bsemoto.pro/news/4-etap-chempionata-krasnodarskogo-kraya-po-enduro/
