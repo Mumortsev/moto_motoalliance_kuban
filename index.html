@@ -16,7 +16,7 @@
   <link rel="preload" href="assets/russo-one.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/oswald.woff2" as="font" type="font/woff2" crossorigin>
 
-  <!-- Спутниковые карты для эффекта Google Earth -->
+  <!-- Спутниковые карты -->
   <!-- Leaflet loads on opening the Federation view. -->
 
   <link rel="stylesheet" href="assets/site.css">
@@ -455,8 +455,8 @@
 
         <div class="earth-hud-top">
           <div class="earth-badge" id="earthHudLabel">ОРЛЁНОК / СПУТНИКОВЫЙ ВИД</div>
-          <a class="earth-action-direct" id="googleEarthLink" href="https://earth.google.com/web/@44.26446388888889,38.81816944444445,0a,1500d,35y,0h,0t,0r" target="_blank" rel="noopener">
-            Google Earth ↗
+          <a class="earth-action-direct" id="yandexMapsLink" href="https://yandex.ru/maps/?ll=38.818169%2C44.264464&amp;z=16&amp;l=sat&amp;pt=38.818169%2C44.264464" target="_blank" rel="noopener">
+            Яндекс Карты ↗
           </a>
         </div>
 
@@ -558,7 +558,7 @@
     <button type="button" class="footer-top" onclick="goCurrentSection(currentNavigation().top)">↑ Наверх</button>
   </footer>
 
-  <!-- Скрипт Leaflet для Спутника Google Earth -->
+  <!-- Скрипт спутникового атласа -->
   <script src="assets/content.js"></script>
 
   <script src="assets/config.js"></script>

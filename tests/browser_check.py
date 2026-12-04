@@ -252,7 +252,11 @@ with sync_playwright() as p:
             names.append(page.locator("#trackNameOut").inner_text())
             has_location=page.evaluate("i=>trackHasLocation(earthTracksData[i])",i)
             expect(page.locator("#earthMap").is_visible()==has_location)
-            expect(page.locator("#googleEarthLink").is_visible()==has_location)
+            expect(page.locator("#yandexMapsLink").is_visible()==has_location)
+            if has_location:
+                href=page.locator("#yandexMapsLink").get_attribute("href")
+                expect(href.startswith("https://yandex.ru/maps/?") and "l=sat" in href)
+                expect(href==page.evaluate("i=>earthTracksData[i].yandexUrl",i))
             expect(page.locator("#trackMapUnavailable").is_visible()!=has_location)
             expect(page.locator("#trackSources a").count()>=1)
             expect(page.locator("#pill"+str(i)).get_attribute("aria-pressed")=="true")

@@ -225,7 +225,7 @@
       if(e.key==='Tab'){const items=[...d.querySelectorAll('a[href],button:not([disabled])')].filter(x=>x.getClientRects().length);const f=items[0],l=items.at(-1);if(e.shiftKey&&document.activeElement===f){e.preventDefault();l?.focus()}else if(!e.shiftKey&&document.activeElement===l){e.preventDefault();f?.focus()}}
     });
 
-    // Инициализация Спутниковой Карты Google Earth с защитой от сбоя сети
+    // Инициализация Спутниковой карты Esri с защитой от сбоя сети
     function trackHasLocation(track){return !!track&&Number.isFinite(track.lat)&&Number.isFinite(track.lng)}
     let trackLabelsLayer=null,trackImageryLayer=null,trackGeometryLayer=null,trackLabelsEnabled=false;
     const trackMapPanel=document.getElementById('trackMapPanel');
@@ -257,13 +257,13 @@
       const track=earthTracksData[activeTrackIndex];
       if(!trackHasLocation(track)){zoomToTrack(activeTrackIndex);return}
       if(typeof L==='undefined'){
-        mapMessage('Спутниковый слой недоступен. Можно открыть подтверждённую точку в Google Earth.');
+        mapMessage('Спутниковый слой недоступен. Можно открыть подтверждённую точку в Яндекс Картах.');
         return;
       }
       if(!earthMap){
         earthMap=L.map('earthMap',{zoomControl:true,attributionControl:true,scrollWheelZoom:false,maxZoom:20}).setView([track.lat,track.lng],track.zoom||16);
         trackImageryLayer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:20,attribution:'Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community'}).addTo(earthMap);
-        trackImageryLayer.on('tileerror',()=>{if(trackHasLocation(earthTracksData[activeTrackIndex]))mapMessage('Часть спутниковых снимков недоступна. Попробуйте Google Earth.')});
+        trackImageryLayer.on('tileerror',()=>{if(trackHasLocation(earthTracksData[activeTrackIndex]))mapMessage('Часть спутниковых снимков недоступна. Откройте Яндекс Карты.')});
         trackImageryLayer.on('load',()=>{if(trackHasLocation(earthTracksData[activeTrackIndex]))mapMessage('Архивный спутниковый слой Esri • дата съёмки не установлена. '+(verifiedGeometry(earthTracksData[activeTrackIndex])?'Контур из проверенного источника.':'Границы трассы или полный маршрут не подтверждены.'))});
         trackLabelsLayer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:20,attribution:'Labels © Esri and contributors'});
         if(trackLabelsEnabled)trackLabelsLayer.addTo(earthMap);
@@ -275,9 +275,9 @@
       activeTrackIndex=idx;
       document.querySelectorAll('.track-pill-btn').forEach((b,i)=>{b.classList.toggle('active',i===idx);b.setAttribute('aria-pressed',String(i===idx))});
       for(const [id,key] of [['earthHudLabel','hud'],['trackNameOut','name'],['trackDescOut','desc'],['trackLenOut','len'],['trackAltOut','alt'],['trackSoilOut','soil'],['trackEvidenceStatus','status']])document.getElementById(id).textContent=track[key];
-      const verified=trackHasLocation(track),earthLink=document.getElementById('googleEarthLink');
+      const verified=trackHasLocation(track),earthLink=document.getElementById('yandexMapsLink');
       document.getElementById('trackCoordsOut').textContent=verified?(track.pointType||'Точка из источника')+': '+track.lat.toFixed(6)+', '+track.lng.toFixed(6):'Координаты уточняются';
-      earthLink.hidden=!verified;if(verified)earthLink.href=track.earthUrl;else earthLink.removeAttribute('href');
+      earthLink.hidden=!verified;if(verified)earthLink.href=track.yandexUrl;else earthLink.removeAttribute('href');
       document.getElementById('trackSources').replaceChildren(...track.sources.map(source=>{const a=document.createElement('a');a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=source.label+' ↗';return a}));
       document.getElementById('earthMap').hidden=!verified;
       document.getElementById('trackMapControls').hidden=!verified;

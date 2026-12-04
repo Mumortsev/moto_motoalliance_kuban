@@ -80,3 +80,5 @@ Selected eight locations associated with official competitions. This is not an e
 - [Календарь краевого чемпионата 2026](https://endurokk.wfolio.pro/)
 
 Esri imagery dates and commercial-use permission still require confirmation.
+
+External navigation links now open Yandex Maps for each supplied point, in satellite mode where supported. Embedded imagery remains Esri/Leaflet; no Yandex API credentials or tile integration have been configured.
