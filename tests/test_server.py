@@ -6,9 +6,10 @@ class Tests(unittest.TestCase):
         for v in ("abcde","123","1234567890123456",None):self.assertFalse(server.valid_phone(v))
         self.assertTrue(server.valid_phone("+7 (999) 123-45-67"))
     def test_lead(self):
-        base=dict(kind="service",contact="+79991234567",model="Harley",division="custom",subclass="A",service_ids=["custom-1"],consent=True)
+        base=dict(kind="service",contact="+79991234567",model="Harley",division="custom",subclass="Круизер / Софтейл",service_ids=["custom-1"],consent=True)
         self.assertEqual(server.validate_lead(base)["service_ids"],["custom-1"])
-        for update in ({"consent":False},{"service_ids":[]},{"service_ids":["cross-1"]},{"contact":"abcde"}):
+        self.assertEqual(server.validate_lead(dict(base,estimated_total=1))["estimated_total"],45600)
+        for update in ({"consent":False},{"service_ids":[]},{"service_ids":["cross-1"]},{"contact":"abcde"},{"subclass":"invalid"}):
             with self.assertRaises(ValueError):server.validate_lead(dict(base,**update))
     def test_import(self):
         with self.assertRaises(ValueError):server.validate_lead(dict(kind="import",contact="+79991234567",consent=True))

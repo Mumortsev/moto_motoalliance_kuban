@@ -29,8 +29,10 @@
       if(open&&!d.classList.contains('open'))previousFocus=document.activeElement;
       d.classList.toggle('open',open);document.getElementById('drawerBackdrop').classList.toggle('open',open);
       d.inert=!open;d.setAttribute('aria-hidden',String(!open));trigger.setAttribute('aria-expanded',String(open));
+      const background=[document.querySelector('header'),document.getElementById('workshopPage'),document.getElementById('motoImportPage'),document.getElementById('federationPage'),document.querySelector('footer')].filter(Boolean);
+      background.forEach(el=>{el.inert=open});
       if(open){document.body.classList.add('drawer-open');d.querySelector('button').focus()}
-      else{document.body.classList.remove('drawer-open');if(d.contains(document.activeElement))previousFocus?.focus()}
+      else{document.body.classList.remove('drawer-open');if(previousFocus&&document.activeElement===document.body)previousFocus.focus();else if(d.contains(document.activeElement))previousFocus?.focus()}
     }
     function routeHash(hash){
       let route='';
@@ -41,7 +43,7 @@
       if(!['#importSec','#federation','#workshop'].includes(hash))url.hash=hash;
       if(url.href!==location.href)history.pushState(null,'',url.href);
     }
-    function navigateDivision(div){switchDivision(div);routeHash('#workshop')}
+    function navigateDivision(div){switchDivision(div);setView('workshop');routeHash('#workshop')}
     function routeFromPath(){const p=location.pathname.slice(siteBase.pathname.length).replace(/index\.html$/,'').replace(/\/$/,'');return p==='import'?'import':p==='federation'?'federation':p==='cross-enduro'?'cross':'custom'}
     let mapLibraryPromise;
     function ensureMapLibrary(){
@@ -64,7 +66,7 @@
       root.querySelectorAll('.reveal-up').forEach(e=>e.classList.add('revealed'));
       if(view==='federation')ensureMapLibrary().then(()=>{if(activeView==='federation')initEarthMapIfNeeded()});
     }
-    function showWorkshopView(fromHistory=false){toggleMenu(false);setView('workshop');if(!fromHistory)routeHash('#workshop');window.scrollTo({top:0,behavior:scrollMode()})}
+    function showWorkshopView(fromHistory=false){toggleMenu(false);if(!fromHistory&&currentDiv!=='custom')switchDivision('custom');setView('workshop');if(!fromHistory)routeHash('#workshop');window.scrollTo({top:0,behavior:scrollMode()})}
     function showFederationView(fromHistory=false){toggleMenu(false);setView('federation');if(!fromHistory)routeHash('#federation');window.scrollTo({top:0,behavior:scrollMode()})}
     function goWorkshopSection(id){if(config.aiMode==='off'&&id==='aiSec')id='servicesSec';toggleMenu(false);setView('workshop');routeHash('#'+id);requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView({behavior:scrollMode()}))}
     document.addEventListener('keydown',e=>{
@@ -162,7 +164,7 @@
     function switchDivision(div) {
       if (!divisionData[div]) return;
       if (divisionInitialized) {
-        divisionState.set(currentDiv, {subclass:selectedSubclassName, selected:[...document.querySelectorAll('.service-check-row.checked')].map(e=>e.dataset.name)});
+        divisionState.set(currentDiv, {subclass:selectedSubclassName, selected:[...document.querySelectorAll('.service-check-row.checked')].map(e=>e.dataset.serviceId)});
       }
       currentDiv = div;
       divisionInitialized = true;
@@ -229,7 +231,7 @@
     function renderServices(list) {
       const c = document.getElementById('servicesGrid');
       c.innerHTML = '';
-      list.forEach(item => {
+      list.forEach((item,groupIndex) => {
         const div = document.createElement('article');
         div.className = 'chamfer-box service-card';
         div.innerHTML = `
@@ -241,13 +243,20 @@
               ${item.list.map(l => `<li><span>${l[0]}</span><span>${l[1]}</span></li>`).join('')}
             </ul>
           </div>
-          <button class="action-btn btn-outline" style="width:100%;font-size:12px;padding:9px;" onclick="document.getElementById('calcSec').scrollIntoView({behavior:'smooth'})">
+          <button class="action-btn btn-outline" style="width:100%;font-size:12px;padding:9px;" onclick="focusServiceGroup(${groupIndex})">
             В калькулятор сметы ❯
           </button>
         `;
         c.appendChild(div);
       });
       observeNewElements('#servicesGrid', '.service-card');
+    }
+
+    function focusServiceGroup(index){
+      const ids=new Set(divisionData[currentDiv].services[index]?.calcIds||[]);
+      document.querySelectorAll('.service-check-row').forEach(e=>e.classList.toggle('related-service',ids.has(e.dataset.serviceId)));
+      document.getElementById('calcFeedback').textContent=ids.size?'Выберите нужные работы из выделенной группы. Остальные позиции доступны ниже.':'Для этой группы уточните список работ.';
+      goWorkshopSection('calcSec');
     }
 
     function renderAiChips(chips) {
@@ -638,9 +647,9 @@
       const selected=new Set(divisionState.get(currentDiv)?.selected||[]);
       services.forEach((srv,idx)=>{
         const item=document.createElement('button');item.type='button';
-        item.className='service-check-row'+(selected.has(srv.name)?' checked':'');
+        item.className='service-check-row'+(selected.has(srv.id)?' checked':'');
         item.dataset.price=srv.price;item.dataset.days=srv.days;item.dataset.name=srv.name;item.dataset.serviceId=srv.id;
-        item.setAttribute('aria-pressed',String(selected.has(srv.name)));
+        item.setAttribute('aria-pressed',String(selected.has(srv.id)));
         item.innerHTML=`<span>${srv.name}</span><span style="font-family:var(--font-cond);color:var(--gold);font-weight:700;">${srv.price.toLocaleString('ru-RU')} ₽</span>`;
         item.onclick=()=>{item.classList.toggle('checked');item.setAttribute('aria-pressed',String(item.classList.contains('checked')));recalc()};
         c.appendChild(item);
@@ -831,7 +840,12 @@
       document.querySelectorAll('#aiSec,[href="#aiSec"],[onclick*="aiSec"]').forEach(e=>e.hidden=true);
     }
     const demoNotice=document.getElementById('demoNotice');
-    if(config.contentApproved===true)demoNotice.hidden=true;
+    if(config.contentApproved===true&&window.MOTO_DATA.approved===true){
+      demoNotice.hidden=true;
+      const company=window.MOTO_DATA.company;
+      document.getElementById('companyHours').textContent=company.hours;
+      document.getElementById('companyFooter').textContent=[company.address,company.hours].filter(Boolean).join(' • ');
+    }
     async function readCapabilities(){
       if(staticHosting)return;
       try{const response=await fetch(new URL('api/status',document.baseURI),{cache:'no-store',signal:AbortSignal.timeout(5000)});if(!response.ok)return;const data=await response.json();leadEnabled=data.leads_enabled===true;aiOnline=data.ai_enabled===true&&config.aiMode==='online';}

@@ -78,6 +78,45 @@ with sync_playwright() as p:
         page.go_back()
         expect(page.locator("#workshopPage").is_visible())
     check("browser history",history)
+    def group():
+        page.goto(url+"?demo=1")
+        page.evaluate("focusServiceGroup(0)")
+        expect(page.locator(".service-check-row.related-service").count()==3)
+        expect(page.locator(".service-check-row.checked").count()==0)
+    check("service category does not select arbitrary work",group)
+    def gallery():
+        for div in ("custom","cross"):
+            page.evaluate("d=>switchDivision(d)",div)
+            tabs=page.locator(".proj-tab-btn")
+            for i in range(tabs.count()):
+                tabs.nth(i).evaluate("e=>e.click()")
+                expect("active" in tabs.nth(i).get_attribute("class"))
+            tabs.first.evaluate("e=>e.click()")
+            handle=page.locator(".ba-handle").first
+            handle.focus();page.keyboard.press("End")
+            expect(handle.get_attribute("aria-valuenow")=="100")
+    check("12 gallery tabs and keyboard slider",gallery)
+    def tracks():
+        page.evaluate("showFederationView()")
+        names=[]
+        for i in range(4):
+            page.locator("#pill"+str(i)).evaluate("e=>e.click()")
+            names.append(page.locator("#trackNameOut").inner_text())
+        expect(len(set(names))==4)
+    check("four offline track choices",tracks)
+    def import_extra():
+        page.goto(url+"import/?demo=1")
+        page.locator("#importRange").fill("80")
+        expect(page.locator("#importCompare").evaluate("e=>e.style.getPropertyValue('--import-split')")=="80%")
+        for el in page.locator("#importSec details").all():
+            el.locator("summary").click()
+            expect(el.evaluate("e=>e.open"))
+        page.locator("[name=model]").fill("KTM")
+        page.locator("[name=contact]").fill("+79991234567")
+        page.locator("#importRequest [type=submit]").click()
+        page.locator("#importSend").click()
+        expect("не отправлено" in page.locator("#importStatus").inner_text())
+    check("import slider FAQ and safe demo send",import_extra)
     def layout():
         for w in (320,390,768,1024,1440,2560):
             page.set_viewport_size({"width":w,"height":568 if w==320 else 900})
@@ -88,6 +127,15 @@ with sync_playwright() as p:
             page.keyboard.press("Escape")
             expect(page.locator("#mobileDrawer").get_attribute("aria-hidden")=="true")
     check("six viewport headers and drawer",layout)
+    def visuals():
+        out=ROOT/"tests/screenshots";out.mkdir(exist_ok=True)
+        for width,height,name in ((390,844,"mobile"),(1440,900,"desktop")):
+            page.set_viewport_size({"width":width,"height":height})
+            for path,view in (("","main"),("cross-enduro/","cross"),("import/","import"),("federation/","fed")):
+                page.goto(url+path+"?demo=1")
+                page.wait_for_timeout(200)
+                page.screenshot(path=str(out/(name+"-"+view+".png")))
+    check("visual screenshots on all four views",visuals)
     check("no uncaught JavaScript errors",lambda:expect(not errors))
     browser.close()
 (ROOT/"tests/results.json").write_text(json.dumps(results,ensure_ascii=False,indent=2))

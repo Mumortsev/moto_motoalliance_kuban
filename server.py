@@ -21,8 +21,12 @@ def flag(name):
     return os.getenv(name, "").lower() in ("1","true","yes")
 def ai_ready():
     return flag("AI_ENABLED") and bool(os.getenv("DEEPINFRA_API_KEY"))
+def catalog():
+    return json.loads((Path(__file__).parent/"content/company.json").read_text())
 def leads_ready():
-    return flag("LEADS_ENABLED") and all(os.getenv(k) for k in ("SMTP_HOST","SMTP_USER","SMTP_PASSWORD","LEAD_EMAIL")) and flag("CONTENT_APPROVED")
+    try: approved=catalog().get("approved") is True
+    except Exception: approved=False
+    return flag("LEADS_ENABLED") and all(os.getenv(k) for k in ("SMTP_HOST","SMTP_USER","SMTP_PASSWORD","LEAD_EMAIL","PUBLIC_ORIGIN")) and flag("CONTENT_APPROVED") and approved
 def rate_allowed(ip, endpoint, limit):
     now=time.monotonic()
     key=(ip,endpoint)
@@ -55,8 +59,16 @@ def validate_lead(d):
     div=d.get("division")
     if div not in ("custom","cross"): raise ValueError("division")
     ids=d.get("service_ids")
-    if not isinstance(ids,list) or not 1<=len(ids)<=8 or any(not isinstance(i,str) or not re.fullmatch(div+r"-[0-7]",i) for i in ids) or len(set(ids))!=len(ids): raise ValueError("services")
-    return {"kind":kind,"contact":contact,"model":model,"division":div,"subclass":text_field(d,"subclass",120,True),"service_ids":ids,"details":details}
+    if not isinstance(ids,list) or not 1<=len(ids)<=40 or any(not isinstance(i,str) or len(i)>80 for i in ids) or len(set(ids))!=len(ids): raise ValueError("services")
+    division=catalog()["divisions"][div]
+    service_by_id={v["id"]:v for v in division["calcServices"]}
+    if any(i not in service_by_id for i in ids):raise ValueError("services")
+    subclass=text_field(d,"subclass",120,True)
+    options={v["name"]:v["mult"] for v in division["subclasses"]}
+    if subclass not in options:raise ValueError("subclass")
+    services=[service_by_id[i] for i in ids]
+    total=int(sum(v["price"] for v in services)*options[subclass]+0.5)
+    return {"kind":kind,"contact":contact,"model":model,"division":div,"subclass":subclass,"service_ids":ids,"services":[v["name"] for v in services],"estimated_total":total,"details":details}
 def deliver_lead(d,ref):
     msg=EmailMessage()
     msg["Subject"]="MotoAlliance request "+ref
@@ -142,6 +154,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200);self.headers_common((guess_type(p.name)[0] or "application/octet-stream")+("; charset=utf-8" if p.suffix in (".html",".js",".css",".txt",".xml") else ""),len(body),"public, max-age=3600" if rel.startswith(("assets/","images/")) else "no-cache")
         if self.command!="HEAD": self.wfile.write(body)
     def do_POST(self):
+        # Close after POST, including early rejections, to avoid unread body reuse.
+        self.close_connection=True
         if self.path not in ("/api/leads","/api/diagnose"):return self.json_response(404,{"error":"Not found"})
         origin=self.headers.get("Origin")
         if origin:

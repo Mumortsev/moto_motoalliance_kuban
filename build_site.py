@@ -22,7 +22,9 @@ def main():
     content_script="window.MOTO_DATA="+json.dumps(content,ensure_ascii=False)+";\n"
     script=out/"assets/content.js"
     script.write_text(content_script)
-    if approved and content.get("approved") is not True:raise SystemExit("Content must be explicitly approved in content/company.json")
+    if approved:
+        company=content.get("company",{})
+        if content.get("approved") is not True or not all(company.get(k) for k in ("name","phone","address","hours")):raise SystemExit("Approved build requires verified business contact data in content/company.json")
     # Optional WebP optimization: preserve originals in the repository.
     try:
         from PIL import Image
@@ -49,7 +51,14 @@ def main():
         page=re.sub(r'(<meta property="og:description" content=")[^"]*',lambda m:m[1]+html.escape(desc,quote=True),page,count=1)
         url=public+"/"+(route+"/" if route else "")
         if route: page=page.replace("<head>",'<head>\n<base href="../">',1)
-        head=('<meta name="robots" content="noindex,nofollow">' if not approved else '<link rel="canonical" href="'+html.escape(url,quote=True)+'"><meta property="og:url" content="'+html.escape(url,quote=True)+'">')
+        canonical=public+"/" if route=="custom" else url
+        head=('<meta name="robots" content="noindex,nofollow">' if not approved else '<link rel="canonical" href="'+html.escape(canonical,quote=True)+'"><meta property="og:url" content="'+html.escape(canonical,quote=True)+'">')
+        if approved:
+            company=content["company"]
+            schema={"@context":"https://schema.org","@type":"LocalBusiness","name":company["name"],"url":public+"/","telephone":company["phone"],"address":company["address"]}
+            if company.get("email"):schema["email"]=company["email"]
+            head+='<script type="application/ld+json">'+json.dumps(schema,ensure_ascii=False).replace("<","\\u003c")+'</script>'
+            page=re.sub(r'(<meta property="og:image" content=")([^"]+)',lambda m:m[1]+html.escape(public+"/"+m[2],quote=True),page,count=1)
         if view=="import":
             page=page.replace('<main id="workshopPage">','<main id="workshopPage" class="hidden">').replace('<main id="motoImportPage" hidden>','<main id="motoImportPage">')
         elif view=="federation":
@@ -67,7 +76,7 @@ def main():
     (out/"robots.txt").write_text("User-agent: *\nAllow: /\n"+("Sitemap: "+public+"/sitemap.xml\n" if approved else "# Demo pages carry noindex.\n"))
     sitemap=out/"sitemap.xml"
     if approved:
-        sitemap.write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join("<url><loc>"+html.escape(public+"/"+(route+"/" if route else ""))+"</loc></url>" for route in ROUTES)+"</urlset>")
+        sitemap.write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join("<url><loc>"+html.escape(public+"/"+(route+"/" if route else ""))+"</loc></url>" for route in ROUTES if route!="custom")+"</urlset>")
     elif sitemap.exists():sitemap.unlink()
     (out/".nojekyll").touch()
 if __name__=="__main__":main()

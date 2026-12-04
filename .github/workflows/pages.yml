@@ -2,7 +2,7 @@ name: Deploy Moto Alliance demo to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: [index.html, assets/**, images/**, build_site.py, requirements-build.txt, .github/workflows/pages.yml]
+    paths: [index.html, assets/**, images/**, content/**, build_site.py, requirements-build.txt, .github/workflows/pages.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,6 +24,8 @@ jobs:
           python-version: '3.11'
       - run: pip install -r requirements-build.txt
       - run: python build_site.py
+        env:
+          STATIC_DEMO: 'true'
       - uses: actions/configure-pages@v5
         with:
           enablement: true

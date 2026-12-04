@@ -25,4 +25,5 @@ jobs:
           path: |
             _site
             tests/results.json
+            tests/screenshots
           retention-days: 7

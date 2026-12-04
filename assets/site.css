@@ -1373,3 +1373,7 @@ body.drawer-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.reveal-up{opacity:1;transform:none}}
 
   
+.service-check-row.related-service{border-color:var(--gold);box-shadow:inset 3px 0 var(--gold)}
+.service-check-row span:first-child,.sc-list li span:first-child{min-width:0;overflow-wrap:anywhere}
+.quality-feedback{overflow-wrap:anywhere}
+@media(max-width:360px){.hero-actions .action-btn,.action-btn{white-space:normal}.stand-hud{padding:10px}.stand-status-pill{font-size:9px;white-space:normal}.stand-hud>div:first-child{flex-wrap:wrap;gap:4px}.ai-box{padding:14px 10px}.sensor-wave-box{flex-shrink:0}}
