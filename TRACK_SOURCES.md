@@ -1,6 +1,6 @@
 # Atlas source register — 2026-12-04
 
-Selected eight locations associated with official competitions. This is not an exhaustive federation register. Six mapped points (five previously sourced, one supplied by the user); two unknown coordinates. Enduro points refer to specific events, not verified courses. Armavir is an announced venue without a separately verified result. No geometry has been invented. Default zoom 16 is a UI choice for a broader overview, not a measured track boundary. Source details:
+Selected eight locations associated with official competitions. This is not an exhaustive federation register. Seven mapped points (five previously sourced, two supplied by the user); one unknown coordinate. Enduro points refer to specific events, not verified courses. Armavir is an announced venue without a separately verified result. No geometry has been invented. Default zoom 16 is a UI choice for a broader overview, not a measured track boundary. Source details:
 
 ## Мотокроссовая трасса ВДЦ «Орлёнок»
 Мотокроссовый комплекс ВДЦ «Орлёнок», Новомихайловский. Координаты гоночного комплекса приведены в MXGP Guide. В календаре МФР есть результаты соревнований 9–10 мая 2026 года. Геопривязанный контур не установлен.
@@ -32,10 +32,10 @@ No numerical track coordinates confirmed.
 - [Кубань 24 — анонс чемпионата края 2026](https://kubantv.ru/sport/cempionat-krasnodarskogo-kraia-po-motokrossu-proidet-v-krymske)
 
 ## Мототрасса на горе Миска, Темрюк
-14–15 сентября 2024 года на горе Миска состоялся этап чемпионата и первенства Краснодарского края. Точные координаты гоночного полотна не найдены; координаты горы не выдаются за координаты трассы.
+14–15 сентября 2024 года на горе Миска состоялся этап чемпионата и первенства Краснодарского края. Координаты места предоставлены пользователем для атласа; независимая проверка точки и контура гоночного полотна ещё не проведена.
 
-Соревнования подтверждены; точные координаты трассы не установлены
-No numerical track coordinates confirmed.
+Координаты предоставлены для атласа; контур трассы не подтверждён
+45.276259, 37.391762 (supplied by the user; independent verification pending).
 
 - [РЦСП № 1 — чемпионат края 2022](https://www.csp1.ru/news?nid=313)
 - [Тамань — итоги первого дня соревнований 2024](https://www.tamvesti.ru/news_one.php?id=83412)

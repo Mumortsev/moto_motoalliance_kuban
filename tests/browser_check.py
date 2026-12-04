@@ -258,7 +258,8 @@ with sync_playwright() as p:
             expect(page.locator("#pill"+str(i)).get_attribute("aria-pressed")=="true")
         expect(len(set(names))==8)
         expect(page.locator("#elevationSparkline,.elevation-sparkline-svg,#trackAltOverlay").count()==0)
-        expect(page.evaluate("earthTracksData.filter(trackHasLocation).length===6"))
+        expect(page.evaluate("earthTracksData.filter(trackHasLocation).length===7"))
+        expect(page.evaluate("earthTracksData[3].lat===45.276259 && earthTracksData[3].lng===37.391762"))
         expect(page.evaluate("earthTracksData[5].lat===44.185023 && earthTracksData[5].lng===39.016402"))
         expect(page.evaluate("earthTracksData.filter(trackHasLocation).every(t=>t.zoom===16&&t.pointType&&t.sources.length)"))
         page.locator("#pill0").evaluate("e=>e.click()")
@@ -268,7 +269,7 @@ with sync_playwright() as p:
         expect(page.locator("#trackMapPanel").evaluate("e=>e.classList.contains('track-expanded')"))
         page.keyboard.press("Escape")
         expect(not page.locator("#trackMapPanel").evaluate("e=>e.classList.contains('track-expanded')"))
-    check("eight competition venues, six mapped points and safe missing-coordinate states",tracks)
+    check("eight competition venues, seven mapped points and safe missing-coordinate states",tracks)
     def import_extra():
         page.goto(url+"import/?demo=1")
         frame=page.locator("#importCompare")
